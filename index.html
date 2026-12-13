@@ -24,18 +24,19 @@
     <section id="home" class="screen active">
       <div class="hero">
         <div class="shield">✓</div>
-        <h1>Before you apply, check the warning signs.</h1>
-        <p>Use this free screening tool to spot common job-scam red flags, then decide what to verify before sharing personal information or money.</p>
-        <button class="primary" data-go="checker">Check a Job</button>
+        <h1>Real Jobs. Real Employers. Safer Job Searches.</h1>
+        <p>A safer way to search for remote work. Our verified remote job board is in development. In the meantime, use our free tools to check opportunities and organize your search.</p>
+        <div class="hero-actions"><button class="primary" data-go="jobs">Find Remote Jobs</button><button class="secondary" data-go="checker">Check a Job</button></div>
       </div>
 
       <div class="card">
-        <h2>What you can do</h2>
+        <h2>Free job seeker tools</h2>
         <div class="feature"><span>🔎</span><div><strong>Scam Checker</strong><small>Score common warning signs.</small></div></div>
         <div class="feature"><span>📋</span><div><strong>Application Tracker</strong><small>Keep your job search organized on this device.</small></div></div>
         <div class="feature"><span>🧭</span><div><strong>Safety Resources</strong><small>Know what to verify before you proceed.</small></div></div>
         <div class="feature"><span>⭐</span><div><strong>Resume Keyword Helper</strong><small>Compare your resume with a job description.</small></div></div>
       </div>
+<div class="card"><h2>Hiring remote employees?</h2><p>Our employer center will offer reviewed remote job postings. Employer registration is not open yet.</p><button class="secondary" data-go="employers">Employer Center</button></div>
 <div class="card">
   <h2>About JobTruth Check</h2>
 
@@ -121,6 +122,8 @@
       </div>
     </section>
 
+    <section id="jobs" class="screen"><div class="section-head"><button class="back" data-go="home" aria-label="Back">‹</button><div><h1>Remote Jobs</h1><p>Free for job seekers. U.S. remote positions only.</p></div></div><div class="card"><h2>Browse opportunities</h2><div class="job-categories"><span>All remote jobs</span><span>Entry-level</span><span>No experience required</span><span>Part-time</span></div><p>Job listings and search filters are in development. No jobs have been published yet.</p></div><div class="notice">Screening reduces risk but cannot guarantee a job is legitimate.</div></section>
+<section id="employers" class="screen"><div class="section-head"><button class="back" data-go="home" aria-label="Back">‹</button><div><h1>Employer Center</h1><p>Reach remote job seekers.</p></div></div><div class="card"><h2>Employer verification</h2><p>Employers and job openings will be reviewed before publication. Only fully remote roles with clear compensation and no applicant fees will qualify.</p><p>Registration and paid postings are not available yet.</p></div></section>
     <section id="checker" class="screen">
       <div class="section-head">
         <button class="back" data-go="home">‹</button>
@@ -275,10 +278,12 @@ You can also report fraud at
   <div id="resumeResults"></div>
 </div>
 </section>
+  <aside id="banner-ad" class="banner-ad hidden" aria-label="Advertisement"><small>Advertisement</small><div id="banner-ad-slot"></div></aside>
   </main>
 
   <nav class="bottomnav">
     <button data-go="home" class="nav-active"><span>⌂</span>Home</button>
+    <button data-go="jobs"><span>⌕</span>Jobs</button>
     <button data-go="checker"><span>✓</span>Check</button>
     <button data-go="tracker"><span>▤</span>Tracker</button>
     <button data-go="resources"><span>?</span>Safety</button>
