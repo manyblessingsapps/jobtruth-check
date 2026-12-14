@@ -27,7 +27,27 @@ function go(id){
 }
   window.scrollTo({top:0,behavior:'smooth'});
 }
-navBtns.forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+const seekerToolHashes = new Set(
+  [...document.querySelectorAll('#home a.feature')].map(link => link.hash)
+);
+
+function openSeekerTool() {
+  const hash = window.location.hash;
+  if (seekerToolHashes.has(hash)) {
+    go(hash.slice(1));
+  } else if (!hash) {
+    go('home');
+  }
+}
+
+navBtns.forEach(b => b.addEventListener('click', () => {
+  if (seekerToolHashes.has(window.location.hash)) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  go(b.dataset.go);
+}));
+window.addEventListener('hashchange', openSeekerTool);
+if (seekerToolHashes.has(window.location.hash)) openSeekerTool();
 
 document.getElementById('scoreBtn').addEventListener('click', () => {
   const checked = [...document.querySelectorAll('#scamForm input:checked')];
