@@ -33,6 +33,7 @@
   const client = window.supabase.createClient(JOBTRUTH_SUPABASE_URL, JOBTRUTH_SUPABASE_KEY, {
     auth: { flowType: 'implicit' }
   });
+  const updateAdminSession = createEmployerAdmin(client);
   let user = null;
   let profile = null;
   let loadedFor = null;
@@ -105,6 +106,8 @@
     recovery = Boolean(user && sessionStorage.getItem(recoveryKey) === user.id);
     if (priorUser !== user?.id || priorRecovery !== recovery) {
       generation++;
+      const adminUser = recovery ? null : user?.id;
+      setTimeout(() => updateAdminSession(adminUser), 0);
       profile = null;
       loadedFor = null;
       profileForm.reset();
