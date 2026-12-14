@@ -1,3 +1,6 @@
+const JOBTRUTH_SUPABASE_URL='https://hcspiawirffdkyycfmcf.supabase.co';
+const JOBTRUTH_SUPABASE_KEY='sb_publishable_CKQ2gDPQMYQH49u5ymjBrw_qrgzvk-1';
+
 const screens = [...document.querySelectorAll('.screen')];
 const navBtns = [...document.querySelectorAll('[data-go]')];
 function trackEvent(name) {
@@ -376,8 +379,8 @@ if (feedbackForm && feedbackStatus) {
 
 /* Read-only remote job board */
 (() => {
- const base='https://hcspiawirffdkyycfmcf.supabase.co/rest/v1/';
- const key='sb_publishable_CKQ2gDPQMYQH49u5ymjBrw_qrgzvk-1';
+ const base=JOBTRUTH_SUPABASE_URL+'/rest/v1/';
+ const key=JOBTRUTH_SUPABASE_KEY;
  const el=id=>document.getElementById(id);
  const form=el('jobSearch'), results=el('jobResults'), status=el('jobStatus'), more=el('jobMore');
  let offset=0, generation=0, started=false, filters;
