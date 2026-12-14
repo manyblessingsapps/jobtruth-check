@@ -7,7 +7,7 @@ const productionOrigin = "https://jobtruth.sbuy2.com";
 const live = Boolean(database && new URL(database).origin === productionDatabase);
 const liveStripeAccount = "acct_1UmQabDWpFGMq9Kb";
 const mode = live ? "live" : "test";
-const key = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_KEY" : "JOBTRUTH_STRIPE_TEST_KEY");
+const key = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_KEY" : "JOBTRUTH_STRIPE_TEST_KEY")?.trim();
 const signingSecret = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET" : "JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET");
 const origin = live ? productionOrigin : Deno.env.get("JOBTRUTH_TEST_ORIGIN");
 const checkoutEnabled = !live || Deno.env.get("JOBTRUTH_LIVE_CHECKOUT_ENABLED") === "true";
@@ -55,13 +55,19 @@ Deno.serve(async (request) => {
   const path = new URL(request.url).pathname;
   const webhook = path.endsWith("/webhook");
   const allowedOrigin = request.headers.get("origin") === origin;
+  if (request.method === "GET" && path.endsWith("/readiness")) {
+    if (!live || !database || !serviceKey || !stripe || !signingSecret) {
+      const reason = !live ? "project_mode" : !serviceKey ? "backend_credentials" :
+        !stripe ? (key ? "stripe_key_format" : "stripe_key_missing") : "webhook_configuration";
+      return response({ ready: false, checkout_enabled: live && checkoutEnabled, reason }, 503);
+    }
+    const ready = await verifyStripeAccount();
+    return response({ ready, checkout_enabled: checkoutEnabled,
+      ...(!ready ? { reason: "stripe_account_check" } : {}) }, ready ? 200 : 503);
+  }
   if (!database || !serviceKey || !stripe || !signingSecret || !origin ||
     (!live && new URL(origin).hostname === new URL(productionOrigin).hostname)) {
     return response({ error: "Stripe checkout is unavailable." }, 503, allowedOrigin);
-  }
-  if (live && request.method === "GET" && path.endsWith("/readiness")) {
-    const ready = await verifyStripeAccount();
-    return response({ ready, checkout_enabled: checkoutEnabled }, ready ? 200 : 503);
   }
   if (request.method === "OPTIONS" && allowedOrigin && !webhook) return response({}, 200, true);
   if (request.method !== "POST") return response({ error: "Method not allowed." }, 405);
