@@ -93,7 +93,7 @@ function createJobSubmissions(client) {
     }[job.status] || job.status;
   }
 
-  function employerCard(list, job) {
+  function employerCard(list, job, canPay) {
     const card = make(list, 'article', '');
     card.className = 'card';
     make(card, 'h3', job.title);
@@ -105,7 +105,7 @@ function createJobSubmissions(client) {
       make(card, 'p', 'First listing published free for 30 days.');
     }
     if (job.review_notes) make(card, 'p', job.review_notes).className = 'job-review-text';
-    if (checkoutEnabled && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
+    if (canPay && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
       const button = make(card, 'button', testCheckoutEnabled ? 'Open Stripe test checkout' : 'Pay $29 with Stripe');
       button.type = 'button';
       button.className = 'secondary';
@@ -191,6 +191,19 @@ function createJobSubmissions(client) {
     });
   }
 
+  async function liveCheckoutReady() {
+    try {
+      const response = await fetch(JOBTRUTH_SUPABASE_URL + '/functions/v1/job-checkout/readiness', {
+        cache: 'no-store'
+      });
+      if (!response.ok) return false;
+      const readiness = await response.json();
+      return readiness.ready === true && readiness.checkout_enabled === true;
+    } catch {
+      return false;
+    }
+  }
+
   async function loadListings(review, message = '') {
     const current = generation;
     const request = review ? ++reviewLoad : ++employerLoad;
@@ -208,7 +221,14 @@ function createJobSubmissions(client) {
       ? 'Stripe checkout closed. Refresh your listings to check publication after payment confirmation.' : '';
     status.textContent = [message, returning, data.length ? '' : review ? 'No pending listings.' : 'You have no listings yet.']
       .filter(Boolean).join(' ');
-    data.forEach(job => (review ? reviewCard : employerCard)(list, job));
+    const canPay = !review && (testCheckoutEnabled || (liveCheckoutEnabled &&
+      data.some(job => job.status === 'approved' && job.payment_status === 'unpaid') &&
+      await liveCheckoutReady()));
+    if (current !== generation || request !== (review ? reviewLoad : employerLoad)) return;
+    data.forEach(job => {
+      if (review) reviewCard(list, job);
+      else employerCard(list, job, canPay);
+    });
   }
 
   employerOpen.addEventListener('click', async () => {

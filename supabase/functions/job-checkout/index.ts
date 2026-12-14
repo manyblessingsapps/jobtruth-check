@@ -10,7 +10,7 @@ const mode = live ? "live" : "test";
 const key = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_KEY" : "JOBTRUTH_STRIPE_TEST_KEY")?.trim();
 const signingSecret = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET" : "JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET")?.trim();
 const origin = live ? productionOrigin : Deno.env.get("JOBTRUTH_TEST_ORIGIN");
-const checkoutEnabled = !live || Deno.env.get("JOBTRUTH_LIVE_CHECKOUT_ENABLED") === "true";
+
 const keyPattern = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
 const stripe = key && keyPattern.test(key)
   ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() })
@@ -39,7 +39,8 @@ function response(body: unknown, status = 200, cors = false) {
       "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
       "Vary": "Origin",
-    } : {},
+      "Cache-Control": "no-store",
+    } : { "Cache-Control": "no-store" },
   });
 }
 
@@ -54,6 +55,15 @@ async function rpc(name: string, args: Record<string, unknown>) {
   return result;
 }
 
+async function isCheckoutEnabled() {
+  if (!live) return true;
+  try {
+    return await rpc("jobtruth_live_checkout_enabled", {}) === true;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (request) => {
   const path = new URL(request.url).pathname;
   const webhook = path.endsWith("/webhook");
@@ -62,12 +72,12 @@ Deno.serve(async (request) => {
     if (!live || !database || !serviceKey || !stripe || !signingSecret) {
       const reason = !live ? "project_mode" : !serviceKey ? "backend_credentials" :
         !stripe ? (key ? "stripe_key_format" : "stripe_key_missing") : "webhook_configuration";
-      return response({ ready: false, checkout_enabled: live && checkoutEnabled, reason }, 503);
+      return response({ ready: false, checkout_enabled: false, reason }, 503, allowedOrigin);
     }
     const reason = await verifyStripeAccount();
     const ready = reason === null;
-    return response({ ready, checkout_enabled: checkoutEnabled,
-      ...(!ready ? { reason } : {}) }, ready ? 200 : 503);
+    return response({ ready, checkout_enabled: ready && await isCheckoutEnabled(),
+      ...(!ready ? { reason } : {}) }, ready ? 200 : 503, allowedOrigin);
   }
   if (!database || !serviceKey || !stripe || !signingSecret || !origin ||
     (!live && new URL(origin).hostname === new URL(productionOrigin).hostname)) {
@@ -120,7 +130,6 @@ Deno.serve(async (request) => {
     }
   }
 
-  if (!checkoutEnabled) return response({ error: "Live checkout is disabled." }, 503, allowedOrigin);
   const authorization = request.headers.get("authorization");
   if (!allowedOrigin || !authorization?.startsWith("Bearer ")) {
     return response({ error: "Sign in to start checkout." }, 401, allowedOrigin);
@@ -134,6 +143,7 @@ Deno.serve(async (request) => {
     const auth = await fetch(`${database}/auth/v1/user`, { headers: { apikey: serviceKey, Authorization: authorization } });
     if (!auth.ok) return response({ error: "Sign in to start checkout." }, 401, true);
     const { id } = await auth.json();
+    if (!await isCheckoutEnabled()) return response({ error: "Live checkout is disabled." }, 503, true);
     const attempt = await rpc(`begin_${mode}_job_checkout`, {
       job_id, owner_id: id, ...(live ? {} : { amount_cents: 2900 }),
     });

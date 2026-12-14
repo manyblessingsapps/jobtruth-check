@@ -78,10 +78,11 @@ Sessions. The production function verifies that the key belongs to the
 dedicated JobTruth Check Stripe account and that charges are enabled.
 
 GET /functions/v1/job-checkout/readiness checks live Stripe credentials.
-Before publishing, leave JOBTRUTH_LIVE_CHECKOUT_ENABLED unset and confirm
-that readiness reports ready=true and checkout_enabled=false. Publication
-requires separate authorization to enable the server flag and add
-<meta name="jobtruth-stripe-live" content="enabled"> to the production build.
+Before enabling checkout, deploy the production build with
+<meta name="jobtruth-stripe-live" content="enabled">. Confirm readiness and
+the deployed listing screens, then set enabled=true on the single row in
+private.jobtruth_checkout_control. Set it back to false to suspend new
+checkouts. Only the trusted backend can read the control via the Data API.
 The Stripe webhook remains active when checkout creation is disabled so
 existing customers can still complete their payments.
 
