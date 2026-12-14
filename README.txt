@@ -46,13 +46,17 @@ Set these in the test project's Edge Function secrets:
 - JOBTRUTH_STRIPE_TEST_KEY (prefer a restricted sandbox key)
 - JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET (from the test webhook endpoint)
 - JOBTRUTH_TEST_ORIGIN (the exact preview origin, without a trailing slash)
-- JOBTRUTH_TEST_LISTING_CENTS (e.g. 2900 for a sandbox-only 29.00 USD listing)
 
 For the isolated preview build, point the existing Supabase URL and public
 key at the test project and add this tag to its index.html head:
   <meta name="jobtruth-stripe-test" content="enabled">
 
-The feature is designed for test mode only. A signed test payment publishes
+The first approved listing for a verified business publishes free for 30
+days. Eligibility uses the verified website hostname, treating www and
+the bare hostname alike. Each additional listing costs $29 for 30 days.
+Only an approved unpaid listing can enter Stripe checkout.
+
+The Stripe integration is designed for test mode only. A signed test payment publishes
 a listing on the isolated job board for 30 days. Checkout return URLs never
 approve a payment. The production website and database are blocked by the
 test function, and the live site does not show the test checkout button.

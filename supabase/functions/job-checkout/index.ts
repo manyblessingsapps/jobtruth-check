@@ -5,7 +5,7 @@ const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const key = Deno.env.get("JOBTRUTH_STRIPE_TEST_KEY");
 const signingSecret = Deno.env.get("JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET");
 const origin = Deno.env.get("JOBTRUTH_TEST_ORIGIN");
-const amount = Number(Deno.env.get("JOBTRUTH_TEST_LISTING_CENTS"));
+const amount = 2900;
 const productionDatabase = "hcspiawirffdkyycfmcf.supabase.co";
 const productionSite = "jobtruth.sbuy2.com";
 const stripe = key && /^(sk|rk)_test_/.test(key)
@@ -40,8 +40,8 @@ Deno.serve(async (request) => {
   const path = new URL(request.url).pathname;
   const webhook = path.endsWith("/webhook");
   const allowedOrigin = request.headers.get("origin") === origin;
-  if (!database || !serviceKey || !stripe || !signingSecret || !origin || !Number.isInteger(amount) ||
-    amount <= 0 || new URL(database).hostname === productionDatabase || new URL(origin).hostname === productionSite) {
+  if (!database || !serviceKey || !stripe || !signingSecret || !origin ||
+    new URL(database).hostname === productionDatabase || new URL(origin).hostname === productionSite) {
     return response({ error: "Stripe test checkout is unavailable." }, 503, allowedOrigin);
   }
   if (request.method === "OPTIONS" && allowedOrigin && !webhook) return response({}, 200, true);

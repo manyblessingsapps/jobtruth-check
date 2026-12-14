@@ -95,6 +95,12 @@ function createJobSubmissions(client) {
     card.className = 'card';
     make(card, 'h3', job.title);
     make(card, 'p', statusLabel(job));
+    if (job.status === 'approved' && job.payment_status === 'unpaid') {
+      make(card, 'p', '$29 for 30 days after publication.');
+    }
+    if (job.status === 'published' && job.payment_status === 'free') {
+      make(card, 'p', 'First listing published free for 30 days.');
+    }
     if (job.review_notes) make(card, 'p', job.review_notes).className = 'job-review-text';
     if (testCheckoutEnabled && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
       const button = make(card, 'button', 'Open Stripe test checkout');
@@ -158,17 +164,21 @@ function createJobSubmissions(client) {
         if (!window.confirm(`${labelText} for “${job.title}”?`)) return;
         const current = generation;
         actions.forEach(action => { action.disabled = true; });
-        const { error } = await client.rpc('review_job_submission', {
+        const { data, error } = await client.rpc('review_job_submission', {
           job_id: job.id, submitted_version: job.submitted_at, decision, notes: notes.value.trim()
         });
         if (generation !== current) return;
         if (error && error.code !== 'P0002') {
-          message.textContent = 'Could not save the decision. Try again or refresh the list.';
+          message.textContent = error.code === '22023'
+            ? 'Approval requires a valid public website on the verified business profile.'
+            : 'Could not save the decision. Try again or refresh the list.';
           actions.forEach(action => { action.disabled = false; });
           return;
         }
         const result = error ? 'This submission changed or was already reviewed.' : {
-          approved: 'Listing approved and awaiting payment.',
+          approved: data === 'published'
+            ? 'First listing approved and published free for 30 days.'
+            : 'Listing approved and awaiting the $29 payment.',
           changes_requested: 'Changes requested.',
           rejected: 'Listing declined.'
         }[decision];
