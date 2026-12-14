@@ -228,11 +228,14 @@
       <form id="appForm" class="card form-card">
         <input id="company" placeholder="Company" required>
         <input id="role" placeholder="Position" required>
-        <label for="applied">Application Date</label><input id="dateApplied" type="date">
+        <label for="appUrl">Application link (optional)</label>
+        <input id="appUrl" type="url" pattern="https://.+" placeholder="https://">
+        <label for="dateApplied">Application Date</label><input id="dateApplied" type="date">
         <label for="followUpDate">Follow-Up Date</label>
         <input id="followUpDate" type="date">
         <select id="status">
-          <option>Applied</option>
+          <option selected>Applied</option>
+          <option>Saved</option>
           <option>Interview</option>
           <option>Follow-up</option>
           <option>Offer</option>
