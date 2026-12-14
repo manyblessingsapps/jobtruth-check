@@ -389,7 +389,7 @@ if (feedbackForm && feedbackStatus) {
  function node(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;}
  async function search(append=false){
    const ticket=++generation;
-   if(!append){offset=0;results.replaceChildren();filters={};for(const [id,col] of [['jobCategory','category_id'],['jobExperience','experience_level'],['jobType','employment_type']]){if(el(id).value)filters[col]='eq.'+el(id).value;}const term=el('jobKeyword').value.trim().replace(/[^\p{L}\p{N} -]/gu,'');if(term)filters.or='(title.ilike.*'+term+'*,company_name.ilike.*'+term+'*)';}
+   if(!append){offset=0;results.replaceChildren();filters={};for(const [id,col] of [['jobCategory','category_id'],['jobExperience','experience_level'],['jobType','employment_type']]){if(el(id).value)filters[col]='eq.'+el(id).value;}if(el('jobState').value)filters.eligible_states='cs.{'+el('jobState').value+'}';if(el('jobPayPeriod').value)filters.salary_period='eq.'+el('jobPayPeriod').value;if(el('jobMinPay').value!=='' && el('jobPayPeriod').value)filters.salary_min='gte.'+Number(el('jobMinPay').value);const term=el('jobKeyword').value.trim().replace(/[^\p{L}\p{N} -]/gu,'');if(term)filters.or='(title.ilike.*'+term+'*,company_name.ilike.*'+term+'*)';}
    more.classList.add('hidden');status.textContent='Loading remote jobs…';
    try{
     const rows=await read('jobs',{select:'id,title,company_name,description,application_url,employment_type,experience_level,salary_min,salary_max,salary_period,eligible_states,published_at',order:'published_at.desc,id.asc',limit:'20',offset:String(offset),...filters});
@@ -409,7 +409,7 @@ if (feedbackForm && feedbackStatus) {
    }catch{if(ticket===generation)status.textContent='Jobs could not be loaded. Please try searching again.';}
  }
  async function start(){if(started)return;started=true;try{const categories=await read('job_categories',{select:'id,name',order:'name.asc'});for(const c of categories){const option=node('option',c.name,el('jobCategory'));option.value=c.id;}}catch{started=false;}search();}
- form.addEventListener('submit',e=>{e.preventDefault();search();});
+ form.addEventListener('submit',e=>{e.preventDefault();if(el('jobMinPay').value!==''&&!el('jobPayPeriod').value){status.textContent='Choose a pay period to filter by minimum pay.';return;}search();});
  more.addEventListener('click',()=>search(true));
  document.querySelectorAll('[data-go="jobs"]').forEach(b=>b.addEventListener('click',start));
 })();
