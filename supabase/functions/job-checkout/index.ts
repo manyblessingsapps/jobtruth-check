@@ -15,13 +15,15 @@ const keyPattern = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
 const stripe = key && keyPattern.test(key)
   ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() })
   : null;
-let accountCheck: Promise<boolean> | undefined;
+let accountCheck: Promise<string | null> | undefined;
 let accountCheckedAt = 0;
 function verifyStripeAccount() {
   if (!accountCheck || Date.now() - accountCheckedAt > 60_000) {
     accountCheckedAt = Date.now();
     accountCheck = stripe!.accounts.retrieve(null).then(account =>
-      account.id === liveStripeAccount && account.charges_enabled, () => false);
+      account.id !== liveStripeAccount ? "stripe_wrong_account" : account.charges_enabled ? null : "stripe_charges_disabled",
+      error => error?.statusCode === 401 ? "stripe_key_rejected"
+        : error?.statusCode === 403 ? "stripe_account_read_denied" : "stripe_account_request_failed");
   }
   return accountCheck;
 }
@@ -61,9 +63,10 @@ Deno.serve(async (request) => {
         !stripe ? (key ? "stripe_key_format" : "stripe_key_missing") : "webhook_configuration";
       return response({ ready: false, checkout_enabled: live && checkoutEnabled, reason }, 503);
     }
-    const ready = await verifyStripeAccount();
+    const reason = await verifyStripeAccount();
+    const ready = reason === null;
     return response({ ready, checkout_enabled: checkoutEnabled,
-      ...(!ready ? { reason: "stripe_account_check" } : {}) }, ready ? 200 : 503);
+      ...(!ready ? { reason } : {}) }, ready ? 200 : 503);
   }
   if (!database || !serviceKey || !stripe || !signingSecret || !origin ||
     (!live && new URL(origin).hostname === new URL(productionOrigin).hostname)) {
@@ -110,7 +113,7 @@ Deno.serve(async (request) => {
   if (!allowedOrigin || !authorization?.startsWith("Bearer ")) {
     return response({ error: "Sign in to start checkout." }, 401, allowedOrigin);
   }
-  if (live && !await verifyStripeAccount()) {
+  if (live && await verifyStripeAccount() !== null) {
     return response({ error: "JobTruth Stripe account could not be verified." }, 503, true);
   }
   try {
