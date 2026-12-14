@@ -8,7 +8,7 @@ const live = Boolean(database && new URL(database).origin === productionDatabase
 const liveStripeAccount = "acct_1UmQabDWpFGMq9Kb";
 const mode = live ? "live" : "test";
 const key = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_KEY" : "JOBTRUTH_STRIPE_TEST_KEY")?.trim();
-const signingSecret = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET" : "JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET");
+const signingSecret = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET" : "JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET")?.trim();
 const origin = live ? productionOrigin : Deno.env.get("JOBTRUTH_TEST_ORIGIN");
 const checkoutEnabled = !live || Deno.env.get("JOBTRUTH_LIVE_CHECKOUT_ENABLED") === "true";
 const keyPattern = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
@@ -90,6 +90,7 @@ Deno.serve(async (request) => {
     const session = event.data.object as Stripe.Checkout.Session;
     const job = session.metadata?.[`jobtruth_${mode}_job`];
     const attempt = session.metadata?.[`jobtruth_${mode}_attempt`];
+    if (session.livemode === live) console.info("Stripe webhook signature verified", event.type, event.id);
     if (session.livemode !== live || session.mode !== "payment" || session.currency !== "usd" ||
       !job || !uuid.test(job) || !attempt || !uuid.test(attempt) || !session.amount_total) {
       return response({ received: true });
