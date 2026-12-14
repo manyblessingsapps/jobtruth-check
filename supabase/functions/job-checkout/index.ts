@@ -2,15 +2,30 @@ import Stripe from "npm:stripe@23.3.0";
 
 const database = Deno.env.get("SUPABASE_URL");
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-const key = Deno.env.get("JOBTRUTH_STRIPE_TEST_KEY");
-const signingSecret = Deno.env.get("JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET");
-const origin = Deno.env.get("JOBTRUTH_TEST_ORIGIN");
-const amount = 2900;
-const productionDatabase = "hcspiawirffdkyycfmcf.supabase.co";
-const productionSite = "jobtruth.sbuy2.com";
-const stripe = key && /^(sk|rk)_test_/.test(key)
+const productionDatabase = "https://hcspiawirffdkyycfmcf.supabase.co";
+const productionOrigin = "https://jobtruth.sbuy2.com";
+const live = Boolean(database && new URL(database).origin === productionDatabase);
+const liveStripeAccount = "acct_1UmQabDWpFGMq9Kb";
+const mode = live ? "live" : "test";
+const key = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_KEY" : "JOBTRUTH_STRIPE_TEST_KEY");
+const signingSecret = Deno.env.get(live ? "JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET" : "JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET");
+const origin = live ? productionOrigin : Deno.env.get("JOBTRUTH_TEST_ORIGIN");
+const checkoutEnabled = !live || Deno.env.get("JOBTRUTH_LIVE_CHECKOUT_ENABLED") === "true";
+const keyPattern = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
+const stripe = key && keyPattern.test(key)
   ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() })
   : null;
+let accountCheck: Promise<boolean> | undefined;
+let accountCheckedAt = 0;
+function verifyStripeAccount() {
+  if (!accountCheck || Date.now() - accountCheckedAt > 60_000) {
+    accountCheckedAt = Date.now();
+    accountCheck = stripe!.accounts.retrieve(null).then(account =>
+      account.id === liveStripeAccount && account.charges_enabled, () => false);
+  }
+  return accountCheck;
+}
+
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 
 function response(body: unknown, status = 200, cors = false) {
@@ -41,8 +56,12 @@ Deno.serve(async (request) => {
   const webhook = path.endsWith("/webhook");
   const allowedOrigin = request.headers.get("origin") === origin;
   if (!database || !serviceKey || !stripe || !signingSecret || !origin ||
-    new URL(database).hostname === productionDatabase || new URL(origin).hostname === productionSite) {
-    return response({ error: "Stripe test checkout is unavailable." }, 503, allowedOrigin);
+    (!live && new URL(origin).hostname === new URL(productionOrigin).hostname)) {
+    return response({ error: "Stripe checkout is unavailable." }, 503, allowedOrigin);
+  }
+  if (live && request.method === "GET" && path.endsWith("/readiness")) {
+    const ready = await verifyStripeAccount();
+    return response({ ready, checkout_enabled: checkoutEnabled }, ready ? 200 : 503);
   }
   if (request.method === "OPTIONS" && allowedOrigin && !webhook) return response({}, 200, true);
   if (request.method !== "POST") return response({ error: "Method not allowed." }, 405);
@@ -58,11 +77,11 @@ Deno.serve(async (request) => {
     }
     const paidEvents = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
     const failedEvents = ["checkout.session.expired", "checkout.session.async_payment_failed"];
-    if (event.livemode || ![...paidEvents, ...failedEvents].includes(event.type)) return response({ received: true });
+    if (event.livemode !== live || ![...paidEvents, ...failedEvents].includes(event.type)) return response({ received: true });
     const session = event.data.object as Stripe.Checkout.Session;
-    const job = session.metadata?.jobtruth_test_job;
-    const attempt = session.metadata?.jobtruth_test_attempt;
-    if (session.livemode || session.mode !== "payment" || session.currency !== "usd" ||
+    const job = session.metadata?.[`jobtruth_${mode}_job`];
+    const attempt = session.metadata?.[`jobtruth_${mode}_attempt`];
+    if (session.livemode !== live || session.mode !== "payment" || session.currency !== "usd" ||
       !job || !uuid.test(job) || !attempt || !uuid.test(attempt) || !session.amount_total) {
       return response({ received: true });
     }
@@ -70,7 +89,7 @@ Deno.serve(async (request) => {
     if (paid && session.payment_status !== "paid") return response({ received: true });
     if (!paid && session.payment_status !== "unpaid") return response({ received: true });
     try {
-      const recorded = await rpc("finish_test_job_checkout", {
+      const recorded = await rpc(`finish_${mode}_job_checkout`, {
         job_id: job, attempt_id: attempt, session_id: session.id, amount_cents: session.amount_total,
         outcome: paid ? "paid" : "failed",
       });
@@ -80,9 +99,13 @@ Deno.serve(async (request) => {
     }
   }
 
+  if (!checkoutEnabled) return response({ error: "Live checkout is disabled." }, 503, allowedOrigin);
   const authorization = request.headers.get("authorization");
   if (!allowedOrigin || !authorization?.startsWith("Bearer ")) {
     return response({ error: "Sign in to start checkout." }, 401, allowedOrigin);
+  }
+  if (live && !await verifyStripeAccount()) {
+    return response({ error: "JobTruth Stripe account could not be verified." }, 503, true);
   }
   try {
     const { job_id } = await request.json();
@@ -90,25 +113,31 @@ Deno.serve(async (request) => {
     const auth = await fetch(`${database}/auth/v1/user`, { headers: { apikey: serviceKey, Authorization: authorization } });
     if (!auth.ok) return response({ error: "Sign in to start checkout." }, 401, true);
     const { id } = await auth.json();
-    const attempt = await rpc("begin_test_job_checkout", { job_id, owner_id: id, amount_cents: amount });
+    const attempt = await rpc(`begin_${mode}_job_checkout`, {
+      job_id, owner_id: id, ...(live ? {} : { amount_cents: 2900 }),
+    });
+    if (live && attempt.expires_at < Math.floor(Date.now() / 1000) + 1800) {
+      return response({ error: "A previous checkout is expiring. Refresh your listings and try again later." }, 409, true);
+    }
     const session = await stripe.checkout.sessions.create({
+      ...(live ? { expires_at: attempt.expires_at } : {}),
       mode: "payment",
-      integration_identifier: "jobtruth-test-rmjxkfqp",
+      integration_identifier: `jobtruth-${mode}-rmjxkfqp`,
       adaptive_pricing: { enabled: false },
       line_items: [{
         quantity: 1,
         price_data: { currency: "usd", unit_amount: attempt.amount_cents,
-          product_data: { name: "JobTruth listing for 30 days (test)" } },
+          product_data: { name: live ? "JobTruth listing for 30 days" : "JobTruth listing for 30 days (test)" } },
       }],
-      metadata: { jobtruth_test_job: job_id, jobtruth_test_attempt: attempt.attempt_id },
+      metadata: { [`jobtruth_${mode}_job`]: job_id, [`jobtruth_${mode}_attempt`]: attempt.attempt_id },
       success_url: `${origin}/?job_checkout=returned`,
       cancel_url: `${origin}/?job_checkout=canceled`,
-    }, { idempotencyKey: `jobtruth-test-${attempt.attempt_id}` });
-    if (session.livemode || !session.url) return response({ error: "Test checkout unavailable." }, 503, true);
+    }, { idempotencyKey: `jobtruth-${mode}-${attempt.attempt_id}` });
+    if (session.livemode !== live || !session.url) return response({ error: "Checkout unavailable." }, 503, true);
     return response({ url: session.url }, 200, true);
   } catch (error) {
     return error instanceof Error && error.message === "unavailable"
       ? response({ error: "This listing is unavailable for checkout." }, 403, true)
-      : response({ error: "Could not start test checkout. Try again shortly." }, 502, true);
+      : response({ error: "Could not start checkout. Try again shortly." }, 502, true);
   }
 });

@@ -56,7 +56,34 @@ days. Eligibility uses the verified website hostname, treating www and
 the bare hostname alike. Each additional listing costs $29 for 30 days.
 Only an approved unpaid listing can enter Stripe checkout.
 
-The Stripe integration is designed for test mode only. A signed test payment publishes
+A signed test payment publishes
 a listing on the isolated job board for 30 days. Checkout return URLs never
-approve a payment. The production website and database are blocked by the
-test function, and the live site does not show the test checkout button.
+approve a payment. The production website and database are blocked from test mode by the
+checkout function.
+
+Live Stripe preparation
+-----------------------
+Deploy job-checkout to the JobTruth production Supabase project with
+gateway JWT verification disabled. The function checks employer Auth on
+checkout calls and the Stripe signature on webhook calls.
+
+Create a webhook in the live JobTruth Check Stripe account that points to:
+https://hcspiawirffdkyycfmcf.supabase.co/functions/v1/job-checkout/webhook
+
+Use the same Checkout events listed above. Store the Stripe live restricted
+key as JOBTRUTH_STRIPE_LIVE_KEY and the endpoint's live signing secret as
+JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET in the production Edge Function secrets.
+The key must be able to read the current Stripe account and create Checkout
+Sessions. The production function verifies that the key belongs to the
+dedicated JobTruth Check Stripe account and that charges are enabled.
+
+GET /functions/v1/job-checkout/readiness checks live Stripe credentials.
+Before publishing, leave JOBTRUTH_LIVE_CHECKOUT_ENABLED unset and confirm
+that readiness reports ready=true and checkout_enabled=false. Publication
+requires separate authorization to enable the server flag and add
+<meta name="jobtruth-stripe-live" content="enabled"> to the production build.
+The Stripe webhook remains active when checkout creation is disabled so
+existing customers can still complete their payments.
+
+Investigate any job_paid_listing_held audit entry. It means payment arrived
+after the employer lost verified status, and the listing was kept private.

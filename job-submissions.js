@@ -2,6 +2,9 @@ function createJobSubmissions(client) {
   const el = id => document.getElementById(id);
   const testCheckoutEnabled = location.hostname !== 'jobtruth.sbuy2.com' &&
     document.querySelector('meta[name="jobtruth-stripe-test"]')?.content === 'enabled';
+  const liveCheckoutEnabled = location.origin === 'https://jobtruth.sbuy2.com' &&
+    document.querySelector('meta[name="jobtruth-stripe-live"]')?.content === 'enabled';
+  const checkoutEnabled = testCheckoutEnabled || liveCheckoutEnabled;
   const checkoutReturn = new URLSearchParams(location.search).get('job_checkout');
   const employerOpen = el('submitJobOpen');
   const reviewOpen = el('reviewJobsOpen');
@@ -102,8 +105,8 @@ function createJobSubmissions(client) {
       make(card, 'p', 'First listing published free for 30 days.');
     }
     if (job.review_notes) make(card, 'p', job.review_notes).className = 'job-review-text';
-    if (testCheckoutEnabled && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
-      const button = make(card, 'button', 'Open Stripe test checkout');
+    if (checkoutEnabled && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
+      const button = make(card, 'button', testCheckoutEnabled ? 'Open Stripe test checkout' : 'Pay $29 with Stripe');
       button.type = 'button';
       button.className = 'secondary';
       const message = make(card, 'p', '');
@@ -115,7 +118,7 @@ function createJobSubmissions(client) {
           location.assign(data.url);
           return;
         }
-        message.textContent = 'Could not open test checkout. Refresh your listings or try again.';
+        message.textContent = 'Could not open Stripe checkout. Refresh your listings or try again.';
         button.disabled = false;
       });
     }
@@ -201,7 +204,7 @@ function createJobSubmissions(client) {
       status.textContent = 'Could not load listings. Reopen this screen or refresh the list.';
       return;
     }
-    const returning = !review && testCheckoutEnabled && checkoutReturn === 'returned'
+    const returning = !review && checkoutEnabled && checkoutReturn === 'returned'
       ? 'Stripe checkout closed. Refresh your listings to check publication after payment confirmation.' : '';
     status.textContent = [message, returning, data.length ? '' : review ? 'No pending listings.' : 'You have no listings yet.']
       .filter(Boolean).join(' ');
@@ -269,7 +272,7 @@ function createJobSubmissions(client) {
     const newlyVerified = !verified && Boolean(userId && isVerified);
     verified = Boolean(userId && isVerified);
     employerOpen.classList.toggle('hidden', !verified);
-    if (newlyVerified && testCheckoutEnabled && checkoutReturn) {
+    if (newlyVerified && checkoutEnabled && checkoutReturn) {
       const returningUser = userId;
       setTimeout(() => { if (account === returningUser && verified) employerOpen.click(); }, 0);
     }
