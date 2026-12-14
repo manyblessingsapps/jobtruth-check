@@ -15,6 +15,7 @@ const keyPattern = live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/;
 const stripe = key && keyPattern.test(key)
   ? new Stripe(key, { httpClient: Stripe.createFetchHttpClient() })
   : null;
+const webhookCrypto = Stripe.createSubtleCryptoProvider();
 let accountCheck: Promise<string | null> | undefined;
 let accountCheckedAt = 0;
 function verifyStripeAccount() {
@@ -77,11 +78,16 @@ Deno.serve(async (request) => {
 
   if (webhook) {
     let event: Stripe.Event;
+    const signature = request.headers.get("stripe-signature");
     try {
       event = await stripe.webhooks.constructEventAsync(
-        await request.text(), request.headers.get("stripe-signature") || "", signingSecret,
+        await request.text(), signature || "", signingSecret, undefined, webhookCrypto,
       );
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      const reason = !signature ? "missing_signature" : /timestamp outside/i.test(message) ? "timestamp_outside_tolerance"
+        : /no signatures found matching|no matching signature/i.test(message) ? "signature_mismatch" : "verification_error";
+      console.warn("Stripe webhook signature rejected", reason);
       return response({ error: "Invalid Stripe signature." }, 400);
     }
     const paidEvents = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
