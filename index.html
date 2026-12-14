@@ -11,6 +11,13 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    .feature-link{width:100%;border:0;border-bottom:1px solid #edf0f2;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0}
+    .feature-link .feature-copy{flex:1;font-size:inherit}
+    .feature-link .feature-arrow{font-size:24px;color:var(--blue)}
+    .feature-link:hover,.feature-link:focus-visible{background:#f1f5f8}
+    .feature-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -32,10 +39,10 @@
 
       <div class="card">
         <h2>Free job seeker tools</h2>
-        <div class="feature"><span>🔎</span><div><strong>JobTruth Check</strong><small>Score common warning signs.</small></div></div>
-        <div class="feature"><span>📋</span><div><strong>Application Tracker</strong><small>Keep your job search organized on this device.</small></div></div>
-        <div class="feature"><span>🧭</span><div><strong>Safety Resources</strong><small>Know what to verify before you proceed.</small></div></div>
-        <div class="feature"><span>⭐</span><div><strong>Resume Keyword Helper</strong><small>Compare your resume with a job description.</small></div></div>
+        <button type="button" class="feature feature-link" data-go="checker"><span>🔎</span><span class="feature-copy"><strong>JobTruth Check</strong><small>Score common warning signs.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="feature feature-link" data-go="tracker"><span>📋</span><span class="feature-copy"><strong>Application Tracker</strong><small>Keep your job search organized on this device.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="feature feature-link" data-go="resources"><span>🧭</span><span class="feature-copy"><strong>Safety Resources</strong><small>Know what to verify before you proceed.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="feature feature-link" data-go="resume"><span>⭐</span><span class="feature-copy"><strong>Resume Keyword Helper</strong><small>Compare your resume with a job description.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
       </div>
 <div class="card"><h2>Hiring remote employees?</h2><p>Create a business account and request verification to prepare for reviewed remote job postings.</p><button class="secondary" data-go="employers">Employer Center</button></div>
 <div class="card">
