@@ -1,11 +1,12 @@
 
-const CACHE = 'jobtruth-v13';
+const CACHE = 'jobtruth-v14';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
   'app.js',
   'employer.js',
+  'employer-admin.js',
   'manifest.json',
   'icon-192.png',
   'icon-512.png'

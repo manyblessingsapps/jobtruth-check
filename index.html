@@ -129,9 +129,20 @@
 </form>
 <div id="employerSession" class="hidden">
   <p id="employerSessionEmail"></p>
+  <button id="employerAdminOpen" class="secondary hidden" type="button">Review employers</button>
   <button id="employerSignOut" class="secondary" type="button">Sign out</button>
 </div>
 <p id="employerAuthStatus" role="status">Loading employer accounts…</p></div><div class="card hidden" id="employerProfile"><h2>Business profile</h2><p id="employerProfileSummary"></p><form id="employerProfileForm" class="form-card"><label for="employerCompany">Legal business name</label><input id="employerCompany" required maxlength="200"><label for="employerWebsite">Official business website</label><input id="employerWebsite" type="url" placeholder="https://" required><button class="primary" type="submit">Submit business profile</button></form><p id="employerProfileStatus" role="status"></p></div><div class="card hidden" id="employerEvidence"><h2>Verification request</h2><form id="employerEvidenceForm" class="form-card"><label for="verificationEmail">Company contact email</label><input id="verificationEmail" type="email" required><label for="verificationEvidence">Your role and public evidence of hiring authority</label><textarea id="verificationEvidence" maxlength="3000" required></textarea><p>Do not submit passwords, government IDs, banking information or confidential documents.</p><button class="primary" type="submit">Request verification</button></form><p id="verificationStatus" role="status"></p></div></section>
+    <section id="employerAdmin" class="screen">
+      <div class="section-head">
+        <button class="back" data-go="employers" aria-label="Back to Employer Center">‹</button>
+        <div><h1>Employer Verification</h1><p>Review pending business verification requests.</p></div>
+      </div>
+      <button id="employerAdminRefresh" class="secondary" type="button">Refresh requests</button>
+      <p id="employerAdminStatus" role="status"></p>
+      <div id="employerAdminRequests"></div>
+    </section>
+
     <section id="checker" class="screen">
       <div class="section-head">
         <button class="back" data-go="home">‹</button>
@@ -300,6 +311,7 @@ You can also report fraud at
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
   <script defer src="app.js"></script>
+  <script defer src="employer-admin.js"></script>
   <script defer src="employer.js"></script>
 </body>
 </html>
