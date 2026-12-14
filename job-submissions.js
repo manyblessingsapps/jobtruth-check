@@ -1,5 +1,8 @@
 function createJobSubmissions(client) {
   const el = id => document.getElementById(id);
+  const testCheckoutEnabled = location.hostname !== 'jobtruth.sbuy2.com' &&
+    document.querySelector('meta[name="jobtruth-stripe-test"]')?.content === 'enabled';
+  const checkoutReturn = new URLSearchParams(location.search).get('job_checkout');
   const employerOpen = el('submitJobOpen');
   const reviewOpen = el('reviewJobsOpen');
   const form = el('submitJobForm');
@@ -92,7 +95,30 @@ function createJobSubmissions(client) {
     card.className = 'card';
     make(card, 'h3', job.title);
     make(card, 'p', statusLabel(job));
+    if (job.status === 'approved' && job.payment_status === 'unpaid') {
+      make(card, 'p', '$29 for 30 days after publication.');
+    }
+    if (job.status === 'published' && job.payment_status === 'free') {
+      make(card, 'p', 'First listing published free for 30 days.');
+    }
     if (job.review_notes) make(card, 'p', job.review_notes).className = 'job-review-text';
+    if (testCheckoutEnabled && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
+      const button = make(card, 'button', 'Open Stripe test checkout');
+      button.type = 'button';
+      button.className = 'secondary';
+      const message = make(card, 'p', '');
+      message.setAttribute('role', 'status');
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        const { data, error } = await client.functions.invoke('job-checkout', { body: { job_id: job.id } });
+        if (!error && typeof data?.url === 'string' && data.url.startsWith('https://checkout.stripe.com/')) {
+          location.assign(data.url);
+          return;
+        }
+        message.textContent = 'Could not open test checkout. Refresh your listings or try again.';
+        button.disabled = false;
+      });
+    }
     if (job.status === 'changes_requested') {
       const button = make(card, 'button', 'Edit and resubmit');
       button.type = 'button';
@@ -138,17 +164,21 @@ function createJobSubmissions(client) {
         if (!window.confirm(`${labelText} for “${job.title}”?`)) return;
         const current = generation;
         actions.forEach(action => { action.disabled = true; });
-        const { error } = await client.rpc('review_job_submission', {
+        const { data, error } = await client.rpc('review_job_submission', {
           job_id: job.id, submitted_version: job.submitted_at, decision, notes: notes.value.trim()
         });
         if (generation !== current) return;
         if (error && error.code !== 'P0002') {
-          message.textContent = 'Could not save the decision. Try again or refresh the list.';
+          message.textContent = error.code === '22023'
+            ? 'Approval requires a valid public website on the verified business profile.'
+            : 'Could not save the decision. Try again or refresh the list.';
           actions.forEach(action => { action.disabled = false; });
           return;
         }
         const result = error ? 'This submission changed or was already reviewed.' : {
-          approved: 'Listing approved and awaiting payment.',
+          approved: data === 'published'
+            ? 'First listing approved and published free for 30 days.'
+            : 'Listing approved and awaiting the $29 payment.',
           changes_requested: 'Changes requested.',
           rejected: 'Listing declined.'
         }[decision];
@@ -171,7 +201,9 @@ function createJobSubmissions(client) {
       status.textContent = 'Could not load listings. Reopen this screen or refresh the list.';
       return;
     }
-    status.textContent = [message, data.length ? '' : review ? 'No pending listings.' : 'You have no listings yet.']
+    const returning = !review && testCheckoutEnabled && checkoutReturn === 'returned'
+      ? 'Stripe checkout closed. Refresh your listings to check publication after payment confirmation.' : '';
+    status.textContent = [message, returning, data.length ? '' : review ? 'No pending listings.' : 'You have no listings yet.']
       .filter(Boolean).join(' ');
     data.forEach(job => (review ? reviewCard : employerCard)(list, job));
   }
@@ -234,8 +266,13 @@ function createJobSubmissions(client) {
   });
 
   return (userId, isVerified) => {
+    const newlyVerified = !verified && Boolean(userId && isVerified);
     verified = Boolean(userId && isVerified);
     employerOpen.classList.toggle('hidden', !verified);
+    if (newlyVerified && testCheckoutEnabled && checkoutReturn) {
+      const returningUser = userId;
+      setTimeout(() => { if (account === returningUser && verified) employerOpen.click(); }, 0);
+    }
     if (account === userId) return;
     account = userId;
     const current = ++generation;
