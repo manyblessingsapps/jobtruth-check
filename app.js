@@ -372,3 +372,44 @@ if (feedbackForm && feedbackStatus) {
     submitButton.textContent = 'Send Feedback';
   });
 }
+
+
+/* Read-only remote job board */
+(() => {
+ const base='https://hcspiawirffdkyycfmcf.supabase.co/rest/v1/';
+ const key='sb_publishable_CKQ2gDPQMYQH49u5ymjBrw_qrgzvk-1';
+ const el=id=>document.getElementById(id);
+ const form=el('jobSearch'), results=el('jobResults'), status=el('jobStatus'), more=el('jobMore');
+ let offset=0, generation=0, started=false, filters;
+ async function read(table,params){
+   const response=await fetch(base+table+'?'+new URLSearchParams(params),{headers:{apikey:key},cache:'no-store'});
+   if(!response.ok)throw Error('Unable to load jobs');
+   return response.json();
+ }
+ function node(tag,value,parent){const n=document.createElement(tag);n.textContent=value;parent.append(n);return n;}
+ async function search(append=false){
+   const ticket=++generation;
+   if(!append){offset=0;results.replaceChildren();filters={};for(const [id,col] of [['jobCategory','category_id'],['jobExperience','experience_level'],['jobType','employment_type']]){if(el(id).value)filters[col]='eq.'+el(id).value;}const term=el('jobKeyword').value.trim().replace(/[^\p{L}\p{N} -]/gu,'');if(term)filters.or='(title.ilike.*'+term+'*,company_name.ilike.*'+term+'*)';}
+   more.classList.add('hidden');status.textContent='Loading remote jobs…';
+   try{
+    const rows=await read('jobs',{select:'id,title,company_name,description,application_url,employment_type,experience_level,salary_min,salary_max,salary_period,eligible_states,published_at',order:'published_at.desc,id.asc',limit:'20',offset:String(offset),...filters});
+    if(ticket!==generation)return;
+    for(const job of rows){
+      const card=document.createElement('article');card.className='card';results.append(card);
+      node('h2',job.title,card);node('p',job.company_name,card);
+      node('p',job.employment_type.replaceAll('_',' ')+' • '+job.experience_level+' • Remote',card);
+      const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+      node('p',money(job.salary_min)+' – '+money(job.salary_max)+' / '+job.salary_period,card);
+      node('p',job.eligible_states.length? 'Eligible states: '+job.eligible_states.join(', '):'Confirm state eligibility with employer.',card);
+      const details=document.createElement('details');card.append(details);node('summary','Job description',details);node('p',job.description,details);
+      try{const url=new URL(job.application_url);if(url.protocol==='https:'){const link=node('a','Apply on employer site',card);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.className='primary';}}catch{}
+    }
+    offset+=rows.length;status.textContent=offset?offset+' matching jobs displayed.':'No matching jobs are currently published.';
+    more.classList.toggle('hidden',rows.length<20);
+   }catch{if(ticket===generation)status.textContent='Jobs could not be loaded. Please try searching again.';}
+ }
+ async function start(){if(started)return;started=true;try{const categories=await read('job_categories',{select:'id,name',order:'name.asc'});for(const c of categories){const option=node('option',c.name,el('jobCategory'));option.value=c.id;}}catch{started=false;}search();}
+ form.addEventListener('submit',e=>{e.preventDefault();search();});
+ more.addEventListener('click',()=>search(true));
+ document.querySelectorAll('[data-go="jobs"]').forEach(b=>b.addEventListener('click',start));
+})();
