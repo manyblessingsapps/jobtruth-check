@@ -86,7 +86,12 @@ Deno.serve(async (request) => {
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       const reason = !signature ? "missing_signature" : /timestamp outside/i.test(message) ? "timestamp_outside_tolerance"
-        : /no signatures found matching|no matching signature/i.test(message) ? "signature_mismatch" : "verification_error";
+        : /signing secret you provided/i.test(message) ? "endpoint_secret_mismatch"
+        : /request body you passed.*differs/i.test(message) ? "payload_changed"
+        : /thin event notification/i.test(message) ? "thin_event"
+        : /extract timestamp and signatures|no signatures found with expected scheme/i.test(message) ? "malformed_signature"
+        : /no signatures found matching|no matching signature/i.test(message) ? "signature_mismatch"
+        : "verification_error";
       console.warn("Stripe webhook signature rejected", reason);
       return response({ error: "Invalid Stripe signature." }, 400);
     }
