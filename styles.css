@@ -230,3 +230,13 @@ ol{padding-left:22px}li{margin:10px 0;line-height:1.4}
     font-size: 10px;
   }
 }
+
+/* JobTruth v2 */
+.hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
+.secondary{border:1px solid var(--blue);border-radius:13px;background:white;color:var(--navy);font:inherit;font-weight:700;padding:13px 18px}
+.job-categories{display:flex;flex-wrap:wrap;gap:8px}
+.job-categories span{border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:13px;background:var(--cream)}
+.banner-ad{text-align:center;margin:24px auto 8px;max-width:100%;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
+#banner-ad-slot{max-width:100%;overflow:hidden;display:flex;justify-content:center}
+.bottomnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.bottomnav button{min-width:0;width:100%;padding-inline:2px}
