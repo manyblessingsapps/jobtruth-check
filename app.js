@@ -106,6 +106,37 @@ const list = document.getElementById('appsList');
 let editingIndex = null;
 function getApps(){ return JSON.parse(localStorage.getItem('jt_apps') || '[]'); }
 function saveApps(a){ localStorage.setItem('jt_apps', JSON.stringify(a)); renderApps(); }
+function applicationUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function saveJobToTracker(job, url) {
+  const apps = getApps();
+  if (apps.some(app => app.jobId === job.id)) return false;
+
+  apps.unshift({ jobId: job.id, company: job.company_name, role: job.title, url, status: 'Saved' });
+  saveApps(apps);
+  if (editingIndex !== null) editingIndex++;
+  return true;
+}
+
+window.markAppApplied = i => {
+  const apps = getApps();
+  const app = apps[i];
+  if (app?.status !== 'Saved') return;
+
+  const now = new Date();
+  app.date ||= new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  app.status = 'Applied';
+  saveApps(apps);
+  if (editingIndex === i) window.editApp(i);
+};
+
 function renderApps(){
   const apps = getApps();
   
@@ -138,9 +169,12 @@ if (offerApps) {
 
   return '';
 };
-  list.innerHTML = apps.map((a,i)=>`
+  list.innerHTML = apps.map((a,i)=>{
+    const url = applicationUrl(a.url);
+    return `
     <div class="app-item">
-      <div class="row"><div><strong>${escapeHtml(a.role)}</strong><br><small>${escapeHtml(a.company)}</small></div>
+      <div class="row"><div><strong>${escapeHtml(a.role)}</strong><br><small>${escapeHtml(a.company)}</small>${url ? `<br><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Application link</a>` : ''} </div>
+      ${a.status === 'Saved' ? `<button type="button" onclick="markAppApplied(${i})">Mark Applied</button>` : ''}
       <button type="button" class="edit-btn" onclick="editApp(${i})">Edit</button>
       <button class="delete" onclick="removeApp(${i})" aria-label="Delete">×</button></div>
       <div class="row" style="margin-top:10px">
@@ -158,13 +192,20 @@ ${getFollowUpLabel(a.followUpDate) === 'Due Today'
   </div>
   <strong>${escapeHtml(a.status)}</strong>
 </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m])); }
 window.removeApp = i => {
   if (!window.confirm('Are you sure you want to delete this application?')) return;
   const apps = getApps();
   apps.splice(i, 1);
+  if (editingIndex === i) {
+    editingIndex = null;
+    form.reset();
+  } else if (editingIndex !== null && editingIndex > i) {
+    editingIndex--;
+  }
   saveApps(apps);
 };
 window.editApp = i => {
@@ -172,6 +213,7 @@ window.editApp = i => {
   const a = apps[i];
   document.getElementById('company').value = a.company;
   document.getElementById('role').value = a.role;
+  document.getElementById('appUrl').value = a.url || '';
   document.getElementById('dateApplied').value = a.date || '';
   document.getElementById('followUpDate').value = a.followUpDate || '';
   document.getElementById('status').value = a.status || 'Applied';
@@ -189,6 +231,8 @@ form.addEventListener('submit', e => {
   const apps = getApps();
 
  const updatedApp = {
+  ...apps[editingIndex],
+  url: applicationUrl(document.getElementById('appUrl').value),
   company: document.getElementById('company').value,
   role: document.getElementById('role').value,
   date: document.getElementById('dateApplied').value,
@@ -405,7 +449,27 @@ if (feedbackForm && feedbackStatus) {
       node('p',money(job.salary_min)+' – '+money(job.salary_max)+' / '+job.salary_period,card);
       node('p',job.eligible_states.length? 'Eligible states: '+job.eligible_states.join(', '):'Confirm state eligibility with employer.',card);
       const details=document.createElement('details');card.append(details);node('summary','Job description',details);node('p',job.description,details);
-      try{const url=new URL(job.application_url);if(url.protocol==='https:'){const link=node('a','Apply on employer site',card);link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.className='primary';}}catch{}
+      const url = applicationUrl(job.application_url);
+      if (!url) continue;
+
+      const actions = node('div', '', card);
+      actions.className = 'job-actions';
+      const link = node('a', 'Apply on employer site', actions);
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'primary';
+
+      const save = node('button', 'Save to Tracker', actions);
+      save.type = 'button';
+      save.className = 'secondary';
+      const feedback = node('p', '', card);
+      feedback.setAttribute('role', 'status');
+      save.addEventListener('click', () => {
+        feedback.textContent = saveJobToTracker(job, url)
+          ? 'Saved to Application Tracker.'
+          : 'This job is already in your Application Tracker.';
+      });
     }
     offset+=rows.length;status.textContent=offset?offset+' matching jobs displayed.':'No matching jobs are currently published.';
     more.classList.toggle('hidden',rows.length<20);
