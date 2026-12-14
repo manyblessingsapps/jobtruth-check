@@ -34,6 +34,7 @@
     auth: { flowType: 'implicit' }
   });
   const updateAdminSession = createEmployerAdmin(client);
+  const updateJobSession = createJobSubmissions(client);
   let user = null;
   let profile = null;
   let loadedFor = null;
@@ -52,6 +53,7 @@
     show('employerProfileForm', Boolean(user && loadedFor === user.id && !profile));
     show('employerEvidence', Boolean(user && !recovery && profile));
     el('employerSessionEmail').textContent = user?.email ?? '';
+    updateJobSession(recovery ? null : user?.id, profile?.verification_status === 'verified');
   }
 
   async function loadProfile() {

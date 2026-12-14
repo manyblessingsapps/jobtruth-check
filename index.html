@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="jobtruth-stripe-live" content="enabled">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#17324d">
   <title>JobTruth</title>
@@ -129,10 +130,60 @@
 </form>
 <div id="employerSession" class="hidden">
   <p id="employerSessionEmail"></p>
+  <button id="submitJobOpen" class="secondary hidden" type="button">Submit a Job</button>
+  <button id="reviewJobsOpen" class="secondary hidden" type="button">Review job listings</button>
   <button id="employerAdminOpen" class="secondary hidden" type="button">Review employers</button>
   <button id="employerSignOut" class="secondary" type="button">Sign out</button>
 </div>
 <p id="employerAuthStatus" role="status">Loading employer accounts…</p></div><div class="card hidden" id="employerProfile"><h2>Business profile</h2><p id="employerProfileSummary"></p><form id="employerProfileForm" class="form-card"><label for="employerCompany">Legal business name</label><input id="employerCompany" required maxlength="200"><label for="employerWebsite">Official business website</label><input id="employerWebsite" type="url" placeholder="https://" required><button class="primary" type="submit">Submit business profile</button></form><p id="employerProfileStatus" role="status"></p></div><div class="card hidden" id="employerEvidence"><h2>Verification request</h2><form id="employerEvidenceForm" class="form-card"><label for="verificationEmail">Company contact email</label><input id="verificationEmail" type="email" required><label for="verificationEvidence">Your role and public evidence of hiring authority</label><textarea id="verificationEvidence" maxlength="3000" required></textarea><p>Do not submit passwords, government IDs, banking information or confidential documents.</p><button class="primary" type="submit">Request verification</button></form><p id="verificationStatus" role="status"></p></div></section>
+    <section id="employerJobs" class="screen">
+      <div class="section-head">
+        <button class="back" data-go="employers" aria-label="Back to Employer Center">‹</button>
+        <div><h1>Submit a Job</h1><p>Your first approved listing is free. Additional listings cost $29 each for 30 days.</p></div>
+      </div>
+      <form id="submitJobForm" class="card form-card">
+        <label for="submitJobTitle">Job title</label>
+        <input id="submitJobTitle" name="title" maxlength="150" required>
+        <label for="submitJobCategory">Category</label>
+        <select id="submitJobCategory" name="category_id" required><option value="">Choose a category</option></select>
+        <label for="submitJobEmployment">Employment type</label>
+        <select id="submitJobEmployment" name="employment_type" required></select>
+        <label for="submitJobExperience">Experience level</label>
+        <select id="submitJobExperience" name="experience_level" required></select>
+        <label for="submitJobDescription">Job description</label>
+        <textarea id="submitJobDescription" name="description" rows="8" maxlength="12000" required></textarea>
+        <label for="submitJobMinimum">Minimum pay (USD)</label>
+        <input id="submitJobMinimum" name="salary_min" type="number" min="0.01" max="100000000" step="0.01" required>
+        <label for="submitJobMaximum">Maximum pay (USD)</label>
+        <input id="submitJobMaximum" name="salary_max" type="number" min="0.01" max="100000000" step="0.01" required>
+        <label for="submitJobPeriod">Pay period</label>
+        <select id="submitJobPeriod" name="salary_period" required></select>
+        <fieldset>
+          <legend>Eligible states and D.C.</legend>
+          <label><input id="submitJobNationwide" type="checkbox"> All 50 states and D.C.</label>
+          <div id="submitJobStates" class="job-state-options"></div>
+        </fieldset>
+        <label for="submitJobURL">Official application link</label>
+        <input id="submitJobURL" name="application_url" type="url" placeholder="https://" maxlength="2000" required>
+        <label><input type="checkbox" name="fully_remote" required> This job is fully remote within the U.S.</label>
+        <label><input type="checkbox" name="no_fees" required> Applicants will never be charged a fee.</label>
+        <button id="submitJobButton" class="primary" type="submit">Submit for review</button>
+        <button id="submitJobCancel" class="secondary hidden" type="button">Cancel editing</button>
+        <p id="submitJobStatus" role="status"></p>
+      </form>
+      <h2>Your listings</h2>
+      <p id="employerJobsStatus" role="status"></p>
+      <div id="employerJobListings"></div>
+    </section>
+    <section id="jobAdmin" class="screen">
+      <div class="section-head">
+        <button class="back" data-go="employers" aria-label="Back to Employer Center">‹</button>
+        <div><h1>Review Job Listings</h1><p>Review submissions from verified employers.</p></div>
+      </div>
+      <button id="reviewJobsRefresh" class="secondary" type="button">Refresh listings</button>
+      <p id="reviewJobsStatus" role="status"></p>
+      <div id="reviewJobListings"></div>
+    </section>
     <section id="employerAdmin" class="screen">
       <div class="section-head">
         <button class="back" data-go="employers" aria-label="Back to Employer Center">‹</button>
@@ -312,6 +363,7 @@ You can also report fraud at
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
   <script defer src="app.js"></script>
   <script defer src="employer-admin.js"></script>
+  <script defer src="job-submissions.js"></script>
   <script defer src="employer.js"></script>
 </body>
 </html>

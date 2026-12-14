@@ -240,3 +240,19 @@ ol{padding-left:22px}li{margin:10px 0;line-height:1.4}
 #banner-ad-slot{max-width:100%;overflow:hidden;display:flex;justify-content:center}
 .bottomnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .bottomnav button{min-width:0;width:100%;padding-inline:2px}
+
+.job-state-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+  gap: .25rem .5rem;
+}
+#employerJobs input[type="checkbox"] {
+  width: auto;
+}
+#employerJobs fieldset {
+  min-width: 0;
+}
+.job-review-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

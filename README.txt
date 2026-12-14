@@ -31,3 +31,60 @@ request. Decisions appear in the employer's account and in public.audit_log.
 To revoke review access, delete the corresponding membership from
 private.employer_review_admins. Every review operation checks this membership
 in the database. Use a separate employer account for test submissions.
+
+Stripe test checkout
+--------------------
+Use an isolated Supabase project with the JobTruth schema and migrations.
+Deploy job-checkout with gateway JWT verification disabled so Stripe can
+call /functions/v1/job-checkout/webhook. The function verifies the actual
+Stripe signature on webhook calls and validates the user's Supabase token
+on browser calls. Configure the webhook for checkout.session.completed,
+checkout.session.async_payment_succeeded, checkout.session.async_payment_failed,
+and checkout.session.expired.
+
+Set these in the test project's Edge Function secrets:
+- JOBTRUTH_STRIPE_TEST_KEY (prefer a restricted sandbox key)
+- JOBTRUTH_STRIPE_TEST_WEBHOOK_SECRET (from the test webhook endpoint)
+- JOBTRUTH_TEST_ORIGIN (the exact preview origin, without a trailing slash)
+
+For the isolated preview build, point the existing Supabase URL and public
+key at the test project and add this tag to its index.html head:
+  <meta name="jobtruth-stripe-test" content="enabled">
+
+The first approved listing for a verified business publishes free for 30
+days. Eligibility uses the verified website hostname, treating www and
+the bare hostname alike. Each additional listing costs $29 for 30 days.
+Only an approved unpaid listing can enter Stripe checkout.
+
+A signed test payment publishes
+a listing on the isolated job board for 30 days. Checkout return URLs never
+approve a payment. The production website and database are blocked from test mode by the
+checkout function.
+
+Live Stripe preparation
+-----------------------
+Deploy job-checkout to the JobTruth production Supabase project with
+gateway JWT verification disabled. The function checks employer Auth on
+checkout calls and the Stripe signature on webhook calls.
+
+Create a webhook in the live JobTruth Check Stripe account that points to:
+https://hcspiawirffdkyycfmcf.supabase.co/functions/v1/job-checkout/webhook
+
+Use the same Checkout events listed above. Store the Stripe live restricted
+key as JOBTRUTH_STRIPE_LIVE_KEY and the endpoint's live signing secret as
+JOBTRUTH_STRIPE_LIVE_WEBHOOK_SECRET in the production Edge Function secrets.
+The key must be able to read the current Stripe account and create Checkout
+Sessions. The production function verifies that the key belongs to the
+dedicated JobTruth Check Stripe account and that charges are enabled.
+
+GET /functions/v1/job-checkout/readiness checks live Stripe credentials.
+Before enabling checkout, deploy the production build with
+<meta name="jobtruth-stripe-live" content="enabled">. Confirm readiness and
+the deployed listing screens, then set enabled=true on the single row in
+private.jobtruth_checkout_control. Set it back to false to suspend new
+checkouts. Only the trusted backend can read the control via the Data API.
+The Stripe webhook remains active when checkout creation is disabled so
+existing customers can still complete their payments.
+
+Investigate any job_paid_listing_held audit entry. It means payment arrived
+after the employer lost verified status, and the listing was kept private.
