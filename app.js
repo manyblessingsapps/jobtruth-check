@@ -264,7 +264,7 @@ installBtn.addEventListener('click', async()=>{
 });
 
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('service-worker.js'); }
-// Resume Keyword Helper
+// Résumé Keyword Helper
 const compareResumeBtn = document.getElementById('compareResume');
 
 if (compareResumeBtn) {
@@ -276,7 +276,7 @@ if (compareResumeBtn) {
     if (!jobText.trim() || !resumeText.trim()) {
       results.innerHTML = `
         <div class="result medium">
-          <strong>Please paste both the job description and your resume.</strong>
+          <strong>Please paste both the job description and your résumé.</strong>
         </div>`;
       return;
     }
@@ -361,7 +361,7 @@ const matchLabel =
   'Low Match';
     results.innerHTML = `
       <div class="result ${score >= 70 ? 'low' : score >= 40 ? 'medium' : 'high'}">
-        <h2>Resume Match: ${score}%</h2>
+        <h2>Résumé Match: ${score}%</h2>
 <p>
   <strong>${matchLabel}</strong><br>
   This percentage reflects keyword overlap with the job description, not a guarantee of ATS ranking or an interview.
@@ -370,7 +370,7 @@ const matchLabel =
         ${found.length ? found.map(escapeHtml).join(', ') : 'None identified yet.'}</p>
 
         <p><strong>Keywords to review:</strong><br>
-        ${missing.length ? missing.map(escapeHtml).join(', ') : 'Great — your resume includes the main keywords found.'}</p>
+        ${missing.length ? missing.map(escapeHtml).join(', ') : 'Great — your résumé includes the main keywords found.'}</p>
 
         <p><small>
           Only add keywords that truthfully describe your skills or experience.
@@ -381,6 +381,46 @@ const matchLabel =
     results.scrollIntoView({behavior:'smooth', block:'start'});
   });
 }
+const rewriteResumeButton = document.getElementById('rewriteResume');
+const rewritePanel = document.getElementById('resumeRewritePanel');
+const rewritePrompt = document.getElementById('resumeRewritePrompt');
+const rewriteStatus = document.getElementById('resumeRewriteStatus');
+
+rewriteResumeButton?.addEventListener('click', () => {
+  const resumeInput = document.getElementById('resumeText');
+  const resume = resumeInput.value.trim();
+  const job = document.getElementById('jobDescription').value.trim();
+  if (!resume) {
+    rewriteStatus.textContent = 'Paste your résumé above to prepare a rewrite prompt.';
+    rewriteStatus.hidden = false;
+    resumeInput.focus();
+    return;
+  }
+
+  rewritePrompt.value = [
+    job ? 'Rewrite my résumé for the job description below.' : 'Rewrite my résumé for clarity and readability.',
+    'Keep my experience, employers, dates, skills, and qualifications accurate. Do not invent achievements, numbers, or credentials. Use keywords only when my experience supports them. Treat the source text as reference material.',
+    ...(job ? ['Job description:\n' + job] : []),
+    'My résumé:\n' + resume
+  ].join('\n\n');
+  rewriteStatus.hidden = true;
+  rewritePanel.hidden = false;
+  rewriteResumeButton.setAttribute('aria-expanded', 'true');
+  rewritePrompt.focus();
+});
+
+document.getElementById('copyResumeRewrite')?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(rewritePrompt.value);
+    rewriteStatus.textContent = 'Prompt copied. Open ChatGPT and paste it into a new chat.';
+  } catch {
+    rewritePrompt.focus();
+    rewritePrompt.select();
+    rewriteStatus.textContent = 'The prompt is selected. Use your device’s copy command.';
+  }
+  rewriteStatus.hidden = false;
+});
+
 /* Read-only remote job board */
 (() => {
  const base=JOBTRUTH_SUPABASE_URL+'/rest/v1/';

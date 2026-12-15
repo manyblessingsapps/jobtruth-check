@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#17324d">
   <title>JobTruth</title>
-  <meta name="description" content="JobTruth helps U.S. remote job seekers search more safely, screen job opportunities, track applications and compare resume keywords.">
+  <meta name="description" content="JobTruth helps U.S. remote job seekers search more safely, screen job opportunities, track applications and compare résumé keywords.">
   <meta name="google-site-verification" content="bFEpruTni23Pm45A2wMs9URcVd6q3ympZC5OpyVST6c">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
@@ -57,7 +57,7 @@
         <h2 id="about-heading">About JobTruth</h2>
         <p><strong>Our goal is simple: help you search smarter, stay organized, and protect yourself along the way.</strong></p>
         <p>JobTruth is a Remote Career Blueprint platform built to help job seekers find remote work and identify warning signs before trusting a job opportunity.</p>
-        <p>Use the free JobTruth Check scam screening tool, Application Tracker, Safety Resources, and Resume Keyword Helper throughout your job search.</p>
+        <p>Use the free JobTruth Check scam screening tool, Application Tracker, Safety Resources, and Résumé Keyword Helper throughout your job search.</p>
       </section>
 
       <div class="card">
@@ -65,7 +65,7 @@
         <button type="button" class="feature feature-link" data-go="checker"><span>🔎</span><span class="feature-copy"><strong>JobTruth Check</strong><small>Score common warning signs.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="feature feature-link" data-go="tracker"><span>📋</span><span class="feature-copy"><strong>Application Tracker</strong><small>Keep your job search organized on this device.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="feature feature-link" data-go="resources"><span>🧭</span><span class="feature-copy"><strong>Safety Resources</strong><small>Know what to verify before you proceed.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
-        <button type="button" class="feature feature-link" data-go="resume"><span>⭐</span><span class="feature-copy"><strong>Resume Keyword Helper</strong><small>Compare your resume with a job description.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
+        <button type="button" class="feature feature-link" data-go="resume"><span>⭐</span><span class="feature-copy"><strong>Résumé Keyword Helper</strong><small>Compare your résumé with a job description.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
       </div>
       <div class="card">
   <h2>More Job Search Help</h2>
@@ -325,31 +325,44 @@ You can also report fraud at
   <div class="section-head">
     <button class="back" data-go="home">‹</button>
     <div>
-      <h1>Resume Keyword Helper</h1>
-      <p>Compare your resume with a job description.</p>
+      <h1>Résumé Keyword Helper</h1>
+      <p>Compare your résumé with a job description.</p>
     </div>
   </div>
 
   <div class="card">
     <h2>Improve Your Match</h2>
-    <p>Paste the job description and your resume below. JobTruth will help identify important words and skills that may be missing from your resume.</p>
+    <p>Paste the job description and your résumé below. JobTruth will help identify important words and skills that may be missing from your résumé.</p>
   </div>
       <div class="notice">
   <strong>Quick Tip:</strong>
   Only add keywords that honestly match your skills or experience.
-  Use the results to tailor your resume to the job — not to copy every word from the job description.
+  Use the results to tailor your résumé to the job — not to copy every word from the job description.
 </div>
       <div class="card form-card">
   <label for="jobDescription"><strong>Job Description</strong></label>
   <textarea id="jobDescription" rows="8" placeholder="Paste the job description here..."></textarea>
 
-  <label for="resumeText"><strong>Your Resume</strong></label>
-  <textarea id="resumeText" rows="8" placeholder="Paste your resume here..."></textarea>
+  <label for="resumeText"><strong>Your Résumé</strong></label>
+  <textarea id="resumeText" rows="8" placeholder="Paste your résumé here..."></textarea>
 
   <button type="button" class="primary full" id="compareResume">
-    Compare Resume
+    Compare Résumé
   </button>
 
+  <button type="button" class="secondary full" id="rewriteResume" aria-controls="resumeRewritePanel" aria-expanded="false">
+    Have AI rewrite your résumé
+  </button>
+  <p id="resumeRewriteStatus" role="status" hidden></p>
+  <div id="resumeRewritePanel" hidden>
+    <label for="resumeRewritePrompt">Review your rewrite prompt</label>
+    <p id="resumeRewriteHelp">Remove personal details you don’t want to share. Copy the prompt, then open ChatGPT and paste it there.</p>
+    <textarea id="resumeRewritePrompt" rows="8" aria-describedby="resumeRewriteHelp"></textarea>
+    <div class="resume-rewrite-actions">
+      <button type="button" class="secondary" id="copyResumeRewrite">Copy prompt</button>
+      <a class="primary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+    </div>
+  </div>
   <div id="resumeResults"></div>
 </div>
 </section>
@@ -362,7 +375,7 @@ You can also report fraud at
     <button data-go="checker"><span>✓</span>Check</button>
     <button data-go="tracker"><span>▤</span>Tracker</button>
     <button data-go="resources"><span>?</span>Safety</button>
-   <button data-go="resume"><span>★</span>Resume</button> 
+   <button data-go="resume"><span>★</span>Résumé</button>
   </nav>
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
