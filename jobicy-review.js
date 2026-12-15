@@ -2,6 +2,12 @@ function createJobicyReview(client) {
   const el = id => document.getElementById(id);
   const open = el('jobicyOpen');
   const refresh = el('jobicyRefresh');
+  const liveOpen = el('jobicyLiveOpen');
+  const liveRefresh = el('jobicyLiveRefresh');
+  const liveStatus = el('jobicyLiveStatus');
+  const published = el('jobicyPublished');
+  const reviewScreen = el('jobicyReview');
+  const liveScreen = el('jobicyLive');
   const form = el('jobicyForm');
   const leads = el('jobicyLeads');
   const status = el('jobicyStatus');
@@ -9,6 +15,7 @@ function createJobicyReview(client) {
   const states = [...el('jobState').options].map(option => option.value).filter(Boolean);
   let allowed = false;
   let generation = 0;
+  let loadSequence = 0;
   let selected = null;
   let busy = false;
 
@@ -43,9 +50,9 @@ function createJobicyReview(client) {
     if (!allowed || busy) return;
     const ticket = generation;
     busy = true;
-    const controls = [...el('jobicyReview').querySelectorAll('button:not(.back)')];
+    const controls = [reviewScreen, liveScreen].flatMap(screen => [...screen.querySelectorAll('button:not(.back)')]);
     controls.forEach(control => { control.disabled = true; });
-    const message = action === 'publish' ? formStatus : status;
+    const message = action === 'publish' ? formStatus : action === 'withdraw' ? liveStatus : status;
     message.textContent = 'Saving…';
     try {
       const { error } = await client.rpc('review_jobicy_lead', { lead_id: lead.source_id, action, details });
@@ -61,7 +68,7 @@ function createJobicyReview(client) {
       }
       closeForm();
       const saved = {publish:'Listing published.', dismiss:'Lead dismissed.', withdraw:'Listing withdrawn.'};
-      await load(saved[action]);
+      await load(saved[action], action === 'withdraw' ? liveStatus : status);
     } catch {
       if (ticket === generation) message.textContent = 'The decision could not be saved. Try again.';
     } finally {
@@ -71,7 +78,8 @@ function createJobicyReview(client) {
   }
 
   function showLead(lead) {
-    const card = make('article', '', leads);
+    const isPublished = lead.decision === 'published';
+    const card = make('article', '', isPublished ? published : leads);
     card.className = 'card';
     make('h2', lead.title, card);
     make('p', lead.company_name, card);
@@ -81,7 +89,7 @@ function createJobicyReview(client) {
     link.rel = 'noopener noreferrer';
     const actions = make('div', '', card);
     actions.className = 'job-actions';
-    if (lead.decision === 'published') {
+    if (isPublished) {
       make('p', lead.live ? 'Published' : 'Hidden while the source is unavailable', card);
       button('Withdraw listing', actions).addEventListener('click', () => {
         if (window.confirm('Remove this listing from the public job board?')) void decide(lead, 'withdraw');
@@ -105,38 +113,60 @@ function createJobicyReview(client) {
     });
   }
 
-  async function load(prefix = '') {
+  async function load(prefix = '', destination = status) {
     if (!allowed) return;
     const ticket = generation;
+    const sequence = ++loadSequence;
+    const isCurrent = () => ticket === generation && sequence === loadSequence;
     refresh.disabled = true;
-    status.textContent = 'Loading Jobicy review queue…';
+    liveRefresh.disabled = true;
+    status.textContent = 'Loading Jobs to Vet…';
+    liveStatus.textContent = 'Loading Live Listings…';
     leads.replaceChildren();
+    published.replaceChildren();
     try {
       const [{ data, error }, categories] = await Promise.all([
         client.rpc('list_jobicy_review'),
         client.from('job_categories').select('id,name').order('name')
       ]);
-      if (ticket !== generation) return;
-      if (error || categories.error) throw Error('Queue unavailable');
-      const category = el('jobicyCategory');
-      const previous = category.value;
-      category.replaceChildren(new Option('Choose a category',''), ...categories.data.map(c => new Option(c.name,c.id)));
-      category.value = previous;
+      if (!isCurrent()) return;
+      if (error) throw Error('Listings unavailable');
+      if (!categories.error) {
+        const category = el('jobicyCategory');
+        const previous = category.value;
+        category.replaceChildren(new Option('Choose a category', ''), ...categories.data.map(c => new Option(c.name, c.id)));
+        category.value = previous;
+      }
       data.forEach(showLead);
-      status.textContent = [prefix, data.length ? data.length + ' review and published items shown.' : 'No leads or active listings to show.'].filter(Boolean).join(' ');
+      const pendingCount = leads.childElementCount;
+      const publishedCount = published.childElementCount;
+      const pendingMessage = pendingCount ? pendingCount + ' ready for review.' : 'No leads awaiting review.';
+      const publishedMessage = publishedCount ? publishedCount + ' approved listings shown.' : 'No approved Jobicy listings to show.';
+      status.textContent = [destination === status ? prefix : '', pendingMessage,
+        categories.error ? 'Could not load job categories. Refresh before publishing.' : ''].filter(Boolean).join(' ');
+      liveStatus.textContent = [destination === liveStatus ? prefix : '', publishedMessage].filter(Boolean).join(' ');
     } catch {
-      if (ticket === generation) status.textContent = 'Could not load the Jobicy queue. Refresh to try again.';
+      if (!isCurrent()) return;
+      status.textContent = 'Could not load Jobs to Vet. Refresh to try again.';
+      liveStatus.textContent = 'Could not load Live Listings. Refresh to try again.';
     } finally {
-      if (ticket === generation) refresh.disabled = false;
+      if (isCurrent()) {
+        refresh.disabled = false;
+        liveRefresh.disabled = false;
+      }
     }
   }
 
-  open.addEventListener('click', () => {
-    if (!allowed) return;
-    go('jobicyReview');
-    void load();
-  });
-  refresh.addEventListener('click', () => { void load(); });
+  for (const [trigger, screen] of [[open, reviewScreen], [liveOpen, liveScreen]]) {
+    trigger.addEventListener('click', () => {
+      if (!allowed || busy) return;
+      go(screen.id);
+      void load();
+    });
+  }
+  for (const trigger of [refresh, liveRefresh]) {
+    trigger.addEventListener('click', () => { if (!busy) void load(); });
+  }
   el('jobicyCancel').addEventListener('click', closeForm);
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -153,13 +183,18 @@ function createJobicyReview(client) {
   });
 
   return permitted => {
+    if (allowed === permitted) return;
     allowed = permitted;
     generation++;
     open.classList.toggle('hidden', !allowed);
+    liveOpen.classList.toggle('hidden', !allowed);
     if (!allowed) {
       closeForm();
       leads.replaceChildren();
-      if (el('jobicyReview').classList.contains('active')) go('employers');
+      published.replaceChildren();
+      status.textContent = '';
+      liveStatus.textContent = '';
+      if ([reviewScreen, liveScreen].some(screen => screen.classList.contains('active'))) go('employers');
     }
   };
 }

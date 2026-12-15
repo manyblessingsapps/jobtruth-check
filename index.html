@@ -151,6 +151,7 @@
         <button id="employerAdminOpen" class="secondary hidden" type="button">Review employers</button>
         <button id="reviewJobsOpen" class="secondary hidden" type="button">Review job listings</button>
         <button id="jobicyOpen" class="secondary hidden" type="button">Jobs to Vet</button>
+        <button id="jobicyLiveOpen" class="secondary hidden" type="button">Live Listings</button>
       </section>
     </section>
     <section id="employerJobs" class="screen">
@@ -231,6 +232,15 @@
         <p id="jobicyFormStatus" role="status"></p>
       </form>
       <div id="jobicyLeads"></div>
+    </section>
+    <section id="jobicyLive" class="screen">
+      <div class="section-head">
+        <button class="back" data-go="employers" aria-label="Back to Employer Center">‹</button>
+        <div><h1>Live Listings</h1><p>Manage the Jobicy listings you’ve approved for the public job board.</p></div>
+      </div>
+      <button id="jobicyLiveRefresh" class="secondary" type="button">Refresh listings</button>
+      <p id="jobicyLiveStatus" role="status"></p>
+      <div id="jobicyPublished"></div>
     </section>
     <section id="jobAdmin" class="screen">
       <div class="section-head">
