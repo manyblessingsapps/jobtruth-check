@@ -21,7 +21,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div>
+    <div class="header-brand">
       <div class="brand">JobTruth</div>
       <div class="tagline">A Remote Career Blueprint platform</div>
     </div>
@@ -32,11 +32,14 @@
     <section id="home" class="screen active">
       <div class="hero">
         <div class="hero-copy">
+          <div class="hero-brand">
+            <div class="brand">JobTruth</div>
+            <div class="tagline">A Remote Career Blueprint platform</div>
+          </div>
           <h1>Real Jobs. Real Employers. <span>Safer Job Searches.</span></h1>
           <p>Verify employers, avoid job scams, and find legitimate remote opportunities — all in one place.</p>
           <div class="hero-actions">
             <button type="button" class="primary" data-go="jobs">Find Remote Jobs</button>
-            <button type="button" class="secondary" data-go="checker">Check a Job</button>
             <button type="button" class="secondary" data-go="employers">Employer Center</button>
           </div>
         </div>
@@ -45,6 +48,13 @@
         </div>
       </div>
 
+      <section class="card about-card" aria-labelledby="about-heading">
+        <h2 id="about-heading">About JobTruth</h2>
+        <p>JobTruth is a Remote Career Blueprint platform built to help job seekers find remote work and identify warning signs before trusting a job opportunity.</p>
+        <p>Use the free JobTruth Check scam screening tool, Application Tracker, Safety Resources, and Resume Keyword Helper throughout your job search.</p>
+        <p><strong>Our goal is simple: help you search smarter, stay organized, and protect yourself along the way.</strong></p>
+      </section>
+
       <div class="card">
         <h2>Free job seeker tools</h2>
         <button type="button" class="feature feature-link" data-go="checker"><span>🔎</span><span class="feature-copy"><strong>JobTruth Check</strong><small>Score common warning signs.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
@@ -52,24 +62,6 @@
         <button type="button" class="feature feature-link" data-go="resources"><span>🧭</span><span class="feature-copy"><strong>Safety Resources</strong><small>Know what to verify before you proceed.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
         <button type="button" class="feature feature-link" data-go="resume"><span>⭐</span><span class="feature-copy"><strong>Resume Keyword Helper</strong><small>Compare your resume with a job description.</small></span><span class="feature-arrow" aria-hidden="true">›</span></button>
       </div>
-<div class="card"><h2>Hiring remote employees?</h2><p>Create a business account and request verification to prepare for reviewed remote job postings.</p><button class="secondary" data-go="employers">Employer Center</button></div>
-<div class="card">
-  <h2>About JobTruth</h2>
-
-  <p>
-    JobTruth is a Remote Career Blueprint platform built to help job seekers find remote work and identify warning signs before trusting a job opportunity.
-  </p>
-
-  <p>
-    Use the free JobTruth Check scam screening tool, Application Tracker, Safety Resources,
-    and Resume Keyword Helper throughout your job search.
-  </p>
-
-  <p>
-    <strong>Our goal is simple: help you search smarter, stay organized,
-    and protect yourself along the way.</strong>
-  </p>
-</div>
       <div class="card">
   <h2>More Job Search Help</h2>
 
@@ -103,38 +95,13 @@
      target="_blank" rel="noopener">Amazon</a>
 </p>
 </div>
-      <div class="card">
-  <h2>Contact &amp; Feedback</h2>
-
-  <p>
-    Have a suggestion, found something that isn't working,
-    or want to share feedback about JobTruth?
-  </p>
-
-  <p>
-    We'd love to hear from you. Your feedback can help make
-    JobTruth more useful for job seekers.
-  </p>
-
- <form action="https://formspree.io/f/xaewlbzo" method="POST" id="feedbackForm">
-
-  <label for="feedbackName"><strong>Name (optional)</strong></label>
-  <input type="text" id="feedbackName" name="name">
-
-  <label for="feedbackEmail"><strong>Email (optional)</strong></label>
-  <input type="email" id="feedbackEmail" name="email">
-
-  <label for="feedbackMessage"><strong>Feedback</strong></label>
-  <textarea id="feedbackMessage" name="message" required></textarea>
-
-  <button type="submit" class="primary">Send Feedback</button>
-
-</form>
-        <div id="feedbackStatus" class="notice" style="display:none;"></div>
-</div>
       <div class="notice">
         JobTruth Check is an educational screening tool, not a guarantee that a job is legitimate or fraudulent.
       </div>
+      <footer class="home-footer" aria-label="JobTruth information">
+        <a href="contact.html">Contact &amp; Feedback</a>
+        <a href="privacy.html">Privacy Policy</a>
+      </footer>
     </section>
 
     <section id="jobs" class="screen"><div class="section-head"><button class="back" data-go="home" aria-label="Back">‹</button><div><h1>Remote Jobs</h1><p>Free for job seekers. U.S. remote positions only.</p></div></div><form id="jobSearch" class="card form-card"><h2>Browse opportunities</h2><label for="jobKeyword">Keyword</label><input id="jobKeyword" placeholder="Job title or company" maxlength="100"><label for="jobCategory">Category</label><select id="jobCategory"><option value="">All categories</option></select><label for="jobExperience">Experience</label><select id="jobExperience"><option value="">All experience levels</option><option value="none">No experience required</option><option value="entry">Entry-level</option><option value="mid">Mid-level</option><option value="senior">Senior</option><option value="executive">Executive</option></select><label for="jobType">Employment type</label><select id="jobType"><option value="">All types</option><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option></select><label for="jobState">State eligibility</label><select id="jobState"><option value="">Any state</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select><label for="jobPayPeriod">Pay period</label><select id="jobPayPeriod"><option value="">Any pay period</option><option value="hour">Hourly</option><option value="year">Annual</option><option value="month">Monthly</option></select><label for="jobMinPay">Minimum advertised starting pay ($)</label><input id="jobMinPay" type="number" min="0" step="0.01" placeholder="Optional"><button class="primary full" type="submit">Search remote jobs</button></form><p id="jobStatus" role="status" aria-live="polite"></p><div id="jobResults"></div><button id="jobMore" class="secondary hidden" type="button">More jobs</button><div class="notice">Screening reduces risk but cannot guarantee a job is legitimate.</div></section>
