@@ -1,5 +1,5 @@
 
-const CACHE = 'jobtruth-v21';
+const CACHE = 'jobtruth-v22';
 const ASSETS = [
   './',
   'index.html',
