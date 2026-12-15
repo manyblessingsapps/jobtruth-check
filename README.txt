@@ -88,3 +88,19 @@ existing customers can still complete their payments.
 
 Investigate any job_paid_listing_held audit entry. It means payment arrived
 after the employer lost verified status, and the listing was kept private.
+
+JobTruth review email
+
+The jobtruth-review-email database job checks the private delivery queue each
+minute. It emails remotecareerblueprint@outlook.com when an employer verification
+request, a listing, or a listing edit enters review. Messages link to JobTruth
+and omit employer-supplied details. No existing review items are backfilled.
+
+Add these values through Supabase Vault to enable delivery:
+
+- jobtruth_resend_api_key: Resend sending-only API key.
+- jobtruth_review_email_from: a From address on a domain verified in Resend.
+
+Events submitted before the sender is configured stay queued. Inspect
+private.jobtruth_review_email for accepted_at, failed_at, and last_http_status
+when diagnosing delivery. accepted_at records Resend's API acceptance.
