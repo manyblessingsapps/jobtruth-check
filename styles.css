@@ -285,7 +285,10 @@ main:has(#home.active){max-width:1440px}
 .job-categories{display:flex;flex-wrap:wrap;gap:8px}
 .job-categories span{border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:13px;background:var(--cream)}
 .banner-ad{text-align:center;margin:24px auto 8px;max-width:100%;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
-#banner-ad-slot{max-width:100%;overflow:hidden;display:flex;justify-content:center}
+.banner-ad iframe{display:block;max-width:100%;margin:4px auto 0;border:0}
+@media(max-width:355px){
+  main > .banner-ad,main:has(#home.active) > .banner-ad{margin-inline:-18px;max-width:none}
+}
 .bottomnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .bottomnav button{min-width:0;width:100%;padding-inline:2px}
 
