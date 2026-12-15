@@ -80,7 +80,7 @@
 <p>
   <a class="primary"
      href="https://a.co/d/09G5CaAG"
-     target="_blank" rel="noopener">Amazon</a>
+     target="_blank" rel="noopener">Get it @ Amazon</a>
 </p>
 
 <p>
@@ -92,7 +92,7 @@
 <p>
   <a class="primary"
      href="https://a.co/d/0dB0xRTM"
-     target="_blank" rel="noopener">Amazon</a>
+     target="_blank" rel="noopener">Get it @ Amazon</a>
 </p>
 </div>
       <div class="notice">
@@ -105,7 +105,18 @@
     </section>
 
     <section id="jobs" class="screen"><div class="section-head"><button class="back" data-go="home" aria-label="Back">‹</button><div><h1>Remote Jobs</h1><p>Free for job seekers. U.S. remote positions only.</p></div></div><form id="jobSearch" class="card form-card"><h2>Browse opportunities</h2><label for="jobKeyword">Keyword</label><input id="jobKeyword" placeholder="Job title or company" maxlength="100"><label for="jobCategory">Category</label><select id="jobCategory"><option value="">All categories</option></select><label for="jobExperience">Experience</label><select id="jobExperience"><option value="">All experience levels</option><option value="none">No experience required</option><option value="entry">Entry-level</option><option value="mid">Mid-level</option><option value="senior">Senior</option><option value="executive">Executive</option></select><label for="jobType">Employment type</label><select id="jobType"><option value="">All types</option><option value="full_time">Full-time</option><option value="part_time">Part-time</option><option value="contract">Contract</option><option value="temporary">Temporary</option><option value="internship">Internship</option></select><label for="jobState">State eligibility</label><select id="jobState"><option value="">Any state</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select><label for="jobPayPeriod">Pay period</label><select id="jobPayPeriod"><option value="">Any pay period</option><option value="hour">Hourly</option><option value="year">Annual</option><option value="month">Monthly</option></select><label for="jobMinPay">Minimum advertised starting pay ($)</label><input id="jobMinPay" type="number" min="0" step="0.01" placeholder="Optional"><button class="primary full" type="submit">Search remote jobs</button></form><p id="jobStatus" role="status" aria-live="polite"></p><div id="jobResults"></div><button id="jobMore" class="secondary hidden" type="button">More jobs</button><div class="notice">Screening reduces risk but cannot guarantee a job is legitimate.</div></section>
-<section id="employers" class="screen"><div class="section-head"><button class="back" data-go="home" aria-label="Back">‹</button><div><h1>Employer Center</h1><p>Reach remote job seekers.</p></div></div><div class="card"><h2>Employer verification</h2><p>Employers and job openings will be reviewed before publication. Only fully remote roles with clear compensation and no applicant fees will qualify.</p><p>Your first approved job listing is free for 30 days. Each additional approved listing is $29 for 30 days.</p></div><div class="card form-card"><h2>Employer account</h2><form id="employerAuth" class="form-card"><label for="employerEmail">Business email</label><input id="employerEmail" type="email" autocomplete="email" required><label for="employerPassword">Password (at least 12 characters)</label><input id="employerPassword" type="password" autocomplete="current-password" required><button class="primary full" type="submit" value="login" disabled>Sign in</button><button class="secondary" type="submit" value="register" disabled>Create account</button><button class="secondary" type="button" id="employerReset" disabled>Forgot password?</button></form><form id="employerNewPassword" class="form-card hidden">
+<section id="employers" class="screen"><div class="section-head"><button class="back" data-go="home" aria-label="Back">‹</button><div><h1>Employer Center</h1><p>Reach remote job seekers.</p></div></div>
+      <section class="card" aria-labelledby="employer-guide-heading">
+        <h2 id="employer-guide-heading">How to post a remote job</h2>
+        <ol>
+          <li><strong>Create an employer account.</strong> Use your business email, confirm it using the link in your inbox, then sign in.</li>
+          <li><strong>Request business verification.</strong> Submit your legal business name and official website. In <strong>Verification request</strong>, provide your company contact email, your role, and public evidence that you’re authorized to hire for the business. Check the Employer Center for your verification status.</li>
+          <li><strong>Submit your job for review.</strong> Once verified, choose <strong>Submit a Job</strong>. Include the job description, pay range, eligible states, and official application link. Only fully remote U.S. roles with clear pay and no applicant fees qualify.</li>
+          <li><strong>Check the decision and publish.</strong> Return to <strong>Submit a Job → Your listings</strong> to check your status. If changes are requested, read the reviewer’s notes, select <strong>Edit and resubmit</strong>, and send the revised listing back for review. Your first approved listing publishes free for 30 days. For each additional approved listing, select <strong>Pay $29 with Stripe</strong> when available. It publishes for 30 days once payment is confirmed.</li>
+        </ol>
+        <p><strong>Need to update an approved or published listing?</strong> Employers can edit listings when a reviewer requests changes. For an approved or published listing, use <a href="contact.html">Contact &amp; Feedback</a> and include the company name, job title, and the change you need.</p>
+      </section>
+      <div class="card form-card"><h2>Employer account</h2><form id="employerAuth" class="form-card"><label for="employerEmail">Business email</label><input id="employerEmail" type="email" autocomplete="email" required><label for="employerPassword">Password (at least 12 characters)</label><input id="employerPassword" type="password" autocomplete="current-password" required><button class="primary full" type="submit" value="login" disabled>Sign in</button><button class="secondary" type="submit" value="register" disabled>Create account</button><button class="secondary" type="button" id="employerReset" disabled>Forgot password?</button></form><form id="employerNewPassword" class="form-card hidden">
   <label for="newEmployerPassword">New password (at least 12 characters)</label>
   <input id="newEmployerPassword" type="password" autocomplete="new-password" required minlength="12">
   <button class="primary" type="submit">Update password</button>
