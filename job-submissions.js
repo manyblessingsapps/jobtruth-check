@@ -104,7 +104,17 @@ function createJobSubmissions(client) {
     if (job.status === 'published' && job.payment_status === 'free') {
       make(card, 'p', 'First listing published free for 30 days.');
     }
-    if (job.review_notes) make(card, 'p', job.review_notes).className = 'job-review-text';
+    if (job.revision) {
+      const revisionStatus = {
+        pending: 'Edits pending review',
+        changes_requested: 'Changes requested on your edits',
+        rejected: 'Edits declined'
+      }[job.revision.status];
+      make(card, 'p', revisionStatus);
+      if (job.revision.notes) make(card, 'p', job.revision.notes).className = 'job-review-text';
+    } else if (job.review_notes) {
+      make(card, 'p', job.review_notes).className = 'job-review-text';
+    }
     if (canPay && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
       const button = make(card, 'button', testCheckoutEnabled ? 'Open Stripe test checkout' : 'Pay $29 with Stripe');
       button.type = 'button';
@@ -120,6 +130,21 @@ function createJobSubmissions(client) {
         }
         message.textContent = 'Could not open Stripe checkout. Refresh your listings or try again.';
         button.disabled = false;
+      });
+    }
+    if (['approved', 'published'].includes(job.status) && job.revision?.status !== 'pending') {
+      const button = make(card, 'button', job.revision ? 'Revise and resubmit edits' : 'Edit listing');
+      button.type = 'button';
+      button.className = 'secondary';
+      button.addEventListener('click', () => {
+        edit({
+          ...job,
+          ...Object.fromEntries(Object.entries(job.revision?.details ?? {}).filter(([, value]) => value !== null)),
+          id: job.id,
+          submitted_at: job.revision?.submitted_at ?? job.submitted_at,
+          review_notes: job.revision?.notes
+        });
+        submitButton.textContent = 'Submit edits for review';
       });
     }
     if (job.status === 'changes_requested') {
@@ -138,6 +163,7 @@ function createJobSubmissions(client) {
     const card = make(list, 'article', '');
     card.className = 'card';
     make(card, 'h2', job.title);
+    if (job.is_revision) make(card, 'p', 'Proposed edits to an approved listing');
     make(card, 'p', `${job.company_name} · ${job.category_name}`);
     make(card, 'p', `${optionName(employment, job.employment_type)} · ${optionName(experience, job.experience_level)}`);
     make(card, 'p', `${dollars.format(job.salary_min)}–${dollars.format(job.salary_max)} per ${job.salary_period}`);
@@ -153,7 +179,9 @@ function createJobSubmissions(client) {
     const message = make(card, 'p', '');
     message.setAttribute('role', 'status');
     const actions = [
-      ['approved', 'Approve listing'], ['changes_requested', 'Request changes'], ['rejected', 'Decline listing']
+      ['approved', job.is_revision ? 'Approve edits' : 'Approve listing'],
+      ['changes_requested', 'Request changes'],
+      ['rejected', job.is_revision ? 'Decline edits' : 'Decline listing']
     ].map(([decision, labelText]) => {
       const button = make(card, 'button', labelText);
       button.type = 'button';
@@ -167,7 +195,7 @@ function createJobSubmissions(client) {
         if (!window.confirm(`${labelText} for “${job.title}”?`)) return;
         const current = generation;
         actions.forEach(action => { action.disabled = true; });
-        const { data, error } = await client.rpc('review_job_submission', {
+        const { data, error } = await client.rpc(job.is_revision ? 'review_job_revision' : 'review_job_submission', {
           job_id: job.id, submitted_version: job.submitted_at, decision, notes: notes.value.trim()
         });
         if (generation !== current) return;
@@ -178,12 +206,13 @@ function createJobSubmissions(client) {
           actions.forEach(action => { action.disabled = false; });
           return;
         }
+        const approval = job.is_revision ? 'Edits approved and applied to the listing.' :
+          data === 'published' ? 'First listing approved and published free for 30 days.' :
+            'Listing approved and awaiting the $29 payment.';
         const result = error ? 'This submission changed or was already reviewed.' : {
-          approved: data === 'published'
-            ? 'First listing approved and published free for 30 days.'
-            : 'Listing approved and awaiting the $29 payment.',
+          approved: approval,
           changes_requested: 'Changes requested.',
-          rejected: 'Listing declined.'
+          rejected: job.is_revision ? 'Edits declined. The approved version was kept.' : 'Listing declined.'
         }[decision];
         await loadListings(true, result);
       });
@@ -283,8 +312,10 @@ function createJobSubmissions(client) {
         'Could not submit the listing. Check the job details and try again.';
       return;
     }
+    const revised = editing && ['approved', 'published'].includes(editing.status);
     resetForm();
-    submitStatus.textContent = 'Listing submitted for review.';
+    submitStatus.textContent = revised ? 'Edits submitted for review. The approved version stays in place.' :
+      'Listing submitted for review.';
     await loadListings(false);
   });
 
