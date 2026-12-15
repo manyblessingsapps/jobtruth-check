@@ -108,20 +108,20 @@ ol{padding-left:22px}li{margin:10px 0;line-height:1.4}
   margin: 6px 8px 6px 0;
   text-align: center;
 }
-#home form {
+#feedbackForm {
   display: flex;
   flex-direction: column;
   gap: 10px;
   margin-top: 12px;
 }
 
-#home form label {
+#feedbackForm label {
   display: block;
   font-weight: 700;
 }
 
-#home form input,
-#home form textarea {
+#feedbackForm input,
+#feedbackForm textarea {
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
@@ -130,7 +130,7 @@ ol{padding-left:22px}li{margin:10px 0;line-height:1.4}
   font: inherit;
 }
 
-#home form textarea {
+#feedbackForm textarea {
   min-height: 120px;
   resize: vertical;
 }
@@ -146,10 +146,7 @@ ol{padding-left:22px}li{margin:10px 0;line-height:1.4}
   box-sizing: border-box;
 }
 
-#feedbackStatus::before {
-  content: "✓ ";
-}
-#home form button {
+#feedbackForm button {
   align-self: flex-start;
   margin-top: 6px;
 }
@@ -256,7 +253,7 @@ main:has(#home.active){max-width:1440px}
   border-radius:50%;
 }
 .hero p{max-width:47ch;color:#eef5f8;font-size:clamp(1rem,1.55vw,1.25rem)}
-.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:10px;margin-top:22px}
 .hero-actions button{padding:11px 14px;min-height:44px;cursor:pointer}
 .hero-actions .primary{background:var(--hero-teal);color:var(--hero-navy)}
 .hero-actions .secondary{background:transparent;border-color:var(--hero-teal);color:white}
@@ -275,10 +272,6 @@ main:has(#home.active){max-width:1440px}
   .hero{grid-template-columns:52% 48%}
   .hero-art img{position:absolute;height:100%;object-fit:cover;object-position:center}
   .hero-art::after{background:linear-gradient(to right,var(--hero-navy),transparent 25%)}
-}
-@media(max-width:480px){
-  .hero-actions .primary{flex-basis:100%}
-  .hero-actions .secondary{flex:1 1 auto}
 }
 .job-categories{display:flex;flex-wrap:wrap;gap:8px}
 .job-categories span{border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:13px;background:var(--cream)}
@@ -306,3 +299,28 @@ main:has(#home.active){max-width:1440px}
 .job-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 .job-actions a{text-decoration:none}
 .job-actions + [role="status"]:empty{margin:0}
+
+body:has(#home.active) .topbar .header-brand{display:none}
+body:has(#home.active) .topbar{justify-content:flex-end}
+body:has(#home.active) .topbar:has(#installBtn.hidden){display:none}
+.hero-brand{margin-bottom:clamp(18px,3vw,30px)}
+.hero-brand .brand{font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.1}
+.hero-brand .tagline{color:var(--hero-teal);opacity:1}
+.about-card{
+  background:linear-gradient(115deg,#e3f5ef,#f0f6fc);
+  border-color:#badcd7;
+  border-inline-start:5px solid #277e75;
+  color:var(--navy);
+}
+.about-card h2{margin-bottom:8px}
+.about-card p{margin:0 0 10px;color:#355363}
+.about-card p:last-child{margin-bottom:0}
+.home-footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;padding:0 0 12px}
+.home-footer a,.page-home,.policy-card a{color:var(--blue);text-underline-offset:.15em}
+.page-home{display:inline-block;padding-block:8px}
+.policy-card h2{margin-top:24px}
+#feedbackStatus:empty{display:none}
+@media(max-width:480px){
+  .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-actions button{padding-inline:7px;font-size:.9rem}
+}
