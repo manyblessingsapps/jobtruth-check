@@ -1,9 +1,10 @@
 
-const CACHE = 'jobtruth-v19';
+const CACHE = 'jobtruth-v20';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
+  'homepage-banner.webp',
   'app.js',
   'employer.js',
   'employer-admin.js',

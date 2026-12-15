@@ -10,8 +10,6 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif
 .tagline{font-size:12px;opacity:.82;margin-top:2px}
 main{max-width:720px;margin:auto;padding:18px}
 .screen{display:none}.screen.active{display:block}
-.hero{padding:24px 5px 12px;text-align:center}
-.shield{width:78px;height:78px;border-radius:24px;background:var(--navy);color:white;margin:0 auto 18px;display:grid;place-items:center;font-size:40px;font-weight:900;box-shadow:0 10px 25px #17324d35}
 h1{font-size:28px;line-height:1.12;margin:0 0 10px}h2{font-size:19px;margin:0 0 14px}
 p{line-height:1.5;color:var(--muted)}
 .primary{border:0;border-radius:13px;background:var(--blue);color:white;font-weight:750;font-size:16px;padding:14px 20px;box-shadow:0 5px 12px #285a8625}
@@ -232,8 +230,56 @@ ol{padding-left:22px}li{margin:10px 0;line-height:1.4}
 }
 
 /* JobTruth v2 */
-.hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
 .secondary{border:1px solid var(--blue);border-radius:13px;background:white;color:var(--navy);font:inherit;font-weight:700;padding:13px 18px}
+
+main:has(#home.active){max-width:1440px}
+#home > :not(.hero), main:has(#home.active) > .banner-ad{max-width:684px;margin-inline:auto}
+.hero{
+  --hero-navy:#061d31;
+  --hero-teal:#77ddc9;
+  display:grid;
+  overflow:hidden;
+  border-radius:18px;
+  background:var(--hero-navy);
+  color:white;
+}
+.hero-copy{padding:clamp(18px,4vw,56px);align-self:center}
+.hero h1{font-size:clamp(1.75rem,3.3vw,3.125rem)}
+.hero h1 span{display:block;color:var(--hero-teal)}
+.hero h1::after{
+  content:"";
+  display:block;
+  width:clamp(84px,20vw,200px);
+  height:5px;
+  margin-top:14px;
+  border-top:3px solid var(--hero-teal);
+  border-radius:50%;
+}
+.hero p{max-width:47ch;color:#eef5f8;font-size:clamp(1rem,1.55vw,1.25rem)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-actions button{padding:11px 14px;min-height:44px;cursor:pointer}
+.hero-actions .primary{background:var(--hero-teal);color:var(--hero-navy)}
+.hero-actions .secondary{background:transparent;border-color:var(--hero-teal);color:white}
+.hero-actions button:hover{box-shadow:inset 0 0 0 2px currentColor}
+.hero-actions button:focus-visible{outline:2px solid white;outline-offset:3px}
+.hero-art{position:relative}
+.hero-art img{display:block;width:100%;height:auto}
+.hero-art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(to bottom,var(--hero-navy),transparent 25%);
+  pointer-events:none;
+}
+@media(min-width:740px){
+  .hero{grid-template-columns:52% 48%}
+  .hero-art img{position:absolute;height:100%;object-fit:cover;object-position:center}
+  .hero-art::after{background:linear-gradient(to right,var(--hero-navy),transparent 25%)}
+}
+@media(max-width:480px){
+  .hero-actions .primary{flex-basis:100%}
+  .hero-actions .secondary{flex:1 1 auto}
+}
 .job-categories{display:flex;flex-wrap:wrap;gap:8px}
 .job-categories span{border:1px solid var(--line);border-radius:20px;padding:8px 12px;font-size:13px;background:var(--cream)}
 .banner-ad{text-align:center;margin:24px auto 8px;max-width:100%;border-top:1px solid var(--line);padding-top:10px;color:var(--muted)}
