@@ -439,11 +439,12 @@ document.getElementById('copyResumeRewrite')?.addEventListener('click', async ()
    if(!append){offset=0;results.replaceChildren();filters={};for(const [id,col] of [['jobCategory','category_id'],['jobExperience','experience_level'],['jobType','employment_type']]){if(el(id).value)filters[col]='eq.'+el(id).value;}if(el('jobState').value)filters.eligible_states='cs.{'+el('jobState').value+'}';if(el('jobPayPeriod').value)filters.salary_period='eq.'+el('jobPayPeriod').value;if(el('jobMinPay').value!=='' && el('jobPayPeriod').value)filters.salary_min='gte.'+Number(el('jobMinPay').value);const term=el('jobKeyword').value.trim().replace(/[^\p{L}\p{N} -]/gu,'');if(term)filters.or='(title.ilike.*'+term+'*,company_name.ilike.*'+term+'*)';}
    more.classList.add('hidden');status.textContent='Loading remote jobs…';
    try{
-    const rows=await read('jobs',{select:'id,title,company_name,description,application_url,employment_type,experience_level,salary_min,salary_max,salary_period,eligible_states,published_at',order:'published_at.desc,id.asc',limit:'20',offset:String(offset),...filters});
+    const rows=await read('jobtruth_job_board',{select:'id,title,company_name,description,application_url,employment_type,experience_level,salary_min,salary_max,salary_period,eligible_states,published_at,source',order:'published_at.desc,id.asc',limit:'20',offset:String(offset),...filters});
     if(ticket!==generation)return;
     for(const job of rows){
       const card=document.createElement('article');card.className='card';results.append(card);
       node('h2',job.title,card);node('p',job.company_name,card);
+      if(job.source==='jobicy') node('p','Reviewed by JobTruth · Sourced from Jobicy',card);
       node('p',job.employment_type.replaceAll('_',' ')+' • '+job.experience_level+' • Remote',card);
       const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
       node('p',money(job.salary_min)+' – '+money(job.salary_max)+' / '+job.salary_period,card);
@@ -454,7 +455,7 @@ document.getElementById('copyResumeRewrite')?.addEventListener('click', async ()
 
       const actions = node('div', '', card);
       actions.className = 'job-actions';
-      const link = node('a', 'Apply on employer site', actions);
+      const link = node('a', job.source==='jobicy' ? 'View and apply on Jobicy' : 'Apply on employer site', actions);
       link.href = url;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';

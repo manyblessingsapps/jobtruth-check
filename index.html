@@ -139,6 +139,7 @@
         <p id="jobtruthAdminSignInHint"><a id="jobtruthAdminSignIn" href="#employerEmail">Admin sign-in</a> uses the Employer Account form. Sign in with your reviewer email to open the review tools.</p>
         <button id="employerAdminOpen" class="secondary hidden" type="button">Review employers</button>
         <button id="reviewJobsOpen" class="secondary hidden" type="button">Review job listings</button>
+        <button id="jobicyOpen" class="secondary hidden" type="button">Jobs to Vet</button>
       </section>
     </section>
     <section id="employerJobs" class="screen">
@@ -179,6 +180,46 @@
       <h2>Your listings</h2>
       <p id="employerJobsStatus" role="status"></p>
       <div id="employerJobListings"></div>
+    </section>
+    <section id="jobicyReview" class="screen">
+      <div class="section-head">
+        <button class="back" data-go="employers" aria-label="Back to Employer Center">‹</button>
+        <div><h1>Jobs to Vet</h1><p>U.S. remote leads from Jobicy. JobTruth publishes only the listings you approve.</p></div>
+      </div>
+      <button id="jobicyRefresh" class="secondary" type="button">Refresh queue</button>
+      <p id="jobicyStatus" role="status"></p>
+      <form id="jobicyForm" class="card form-card hidden">
+        <h2 id="jobicySelected" tabindex="-1"></h2>
+        <label for="jobicyCareers">Official employer job posting URL</label>
+        <input id="jobicyCareers" name="employer_careers_url" type="url" placeholder="https://" maxlength="2000" required>
+        <label for="jobicySummary">Short job summary in your own words</label>
+        <textarea id="jobicySummary" name="description" rows="5" maxlength="4000" required></textarea>
+        <label for="jobicyCategory">Category</label>
+        <select id="jobicyCategory" name="category_id" required></select>
+        <label for="jobicyType">Employment type</label>
+        <select id="jobicyType" name="employment_type" required></select>
+        <label for="jobicyLevel">Experience level</label>
+        <select id="jobicyLevel" name="experience_level" required></select>
+        <label for="jobicyMinimum">Minimum pay (USD)</label>
+        <input id="jobicyMinimum" name="salary_min" type="number" min=".01" max="100000000" step=".01" required>
+        <label for="jobicyMaximum">Maximum pay (USD)</label>
+        <input id="jobicyMaximum" name="salary_max" type="number" min=".01" max="100000000" step=".01" required>
+        <label for="jobicyPeriod">Pay period</label>
+        <select id="jobicyPeriod" name="salary_period" required></select>
+        <label for="jobicyStates">Eligible states (two-letter codes, separated by commas, or ALL if nationwide)</label>
+        <input id="jobicyStates" maxlength="225" required>
+        <fieldset>
+          <legend>Review checklist</legend>
+          <label class="check"><input type="checkbox" required> The same opening is active on the employer’s official careers site.</label>
+          <label class="check"><input type="checkbox" required> The job is fully remote and accepts applicants in the states entered.</label>
+          <label class="check"><input type="checkbox" required> The employer’s official listing states the pay entered.</label>
+          <label class="check"><input type="checkbox" required> Applicants are not charged any fees.</label>
+        </fieldset>
+        <button class="primary" type="submit">Publish reviewed listing</button>
+        <button id="jobicyCancel" class="secondary" type="button">Cancel</button>
+        <p id="jobicyFormStatus" role="status"></p>
+      </form>
+      <div id="jobicyLeads"></div>
     </section>
     <section id="jobAdmin" class="screen">
       <div class="section-head">
@@ -416,6 +457,7 @@ You can also report fraud at
 
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0" integrity="sha384-WNkkpSDVun++lc5olg6hk3UJoG6WIndnfdfLtjOTYBJYWqroRMUETn46wGgXAmM5" crossorigin="anonymous"></script>
   <script defer src="app.js"></script>
+  <script defer src="jobicy-review.js"></script>
   <script defer src="employer-admin.js"></script>
   <script defer src="job-submissions.js"></script>
   <script defer src="employer.js"></script>
