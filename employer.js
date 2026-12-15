@@ -175,6 +175,13 @@
     });
   });
 
+  el('jobtruthAdminSignIn')?.addEventListener('click', event => {
+    event.preventDefault();
+    const email = el('employerEmail');
+    email.focus({ preventScroll: true });
+    email.scrollIntoView({ block: 'center' });
+  });
+
   el('employerReset').addEventListener('click', () => {
     const email = el('employerEmail');
     if (!email.reportValidity()) return;
