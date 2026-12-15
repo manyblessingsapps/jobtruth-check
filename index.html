@@ -371,8 +371,37 @@ You can also report fraud at
 </section>
   <aside id="banner-ad" class="banner-ad" aria-label="Advertisement">
     <small>Advertisement</small>
-    <iframe src="banner-ad.html" title="Adsterra advertisement" width="320" height="50"
-      loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+    <iframe title="Adsterra advertisement" width="320" height="50"
+      loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+      srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+  &lt;title&gt;Advertisement&lt;/title&gt;
+  &lt;style&gt;html,body{margin:0;overflow:hidden}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id=&quot;atContainer-cfca85aaa052e81af951f628d3fcdce2&quot;&gt;&lt;/div&gt;
+  &lt;script data-cfasync=&quot;false&quot;&gt;
+    if (typeof atAsyncOptions !== &#x27;object&#x27;) var atAsyncOptions = [];
+    atAsyncOptions.push({
+      key: &#x27;cfca85aaa052e81af951f628d3fcdce2&#x27;,
+      format: &#x27;js&#x27;,
+      async: true,
+      container: &#x27;atContainer-cfca85aaa052e81af951f628d3fcdce2&#x27;,
+      params: {},
+    });
+    var script = document.createElement(&#x27;script&#x27;);
+    script.type = &#x27;text/javascript&#x27;;
+    script.async = true;
+    script.src = &#x27;https://bauval.org/22/cfca85aaa052e81af951f628d3fcdce2&#x27;;
+    script.fetchPriority = &#x27;high&#x27;;
+    script.setAttribute(&#x27;data-cfasync&#x27;, &#x27;false&#x27;);
+    document.head.appendChild(script);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;"></iframe>
   </aside>
   </main>
 
