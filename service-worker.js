@@ -1,5 +1,5 @@
 
-const CACHE = 'jobtruth-v32';
+const CACHE = 'jobtruth-v33';
 const ASSETS = [
   './',
   'index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
   'app.js',
   'employer.js',
   'employer-admin.js',
+  'jobicy-review.js',
   'job-submissions.js',
   'manifest.json',
   'icon-192.png',

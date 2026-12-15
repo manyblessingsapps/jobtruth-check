@@ -3,6 +3,7 @@ function createEmployerAdmin(client) {
   const refresh = document.getElementById('employerAdminRefresh');
   const status = document.getElementById('employerAdminStatus');
   const requests = document.getElementById('employerAdminRequests');
+  const updateJobicyAccess = typeof createJobicyReview === 'function' ? createJobicyReview(client) : () => {};
   let account;
   let generation = 0;
 
@@ -82,6 +83,7 @@ function createEmployerAdmin(client) {
 
   return async userId => {
     account = userId;
+    updateJobicyAccess(false);
     const current = ++generation;
     requests.replaceChildren();
     open.classList.add('hidden');
@@ -90,6 +92,9 @@ function createEmployerAdmin(client) {
       return;
     }
     const { data } = await client.rpc('can_review_employers');
-    if (current === generation && data === true) open.classList.remove('hidden');
+    if (current === generation && data === true) {
+      open.classList.remove('hidden');
+      updateJobicyAccess(true);
+    }
   };
 }

@@ -336,3 +336,6 @@ body:has(#home.active) .topbar:has(#installBtn.hidden){display:none}
   .hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero-actions button{padding-inline:7px;font-size:.9rem}
 }
+
+#jobicyForm input[type=checkbox]{width:auto}
+#jobicyForm fieldset{min-width:0}
