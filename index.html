@@ -17,7 +17,8 @@
     .feature-link .feature-arrow{font-size:24px;color:var(--blue)}
     .feature-link:hover,.feature-link:focus-visible{background:#f1f5f8}
     .feature-link:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-    #jobtruthAdmin:not(:has(button:not(.hidden))){display:none}
+    #employers:has(#employerAuth.hidden) #jobtruthAdmin:not(:has(button:not(.hidden))),
+    #employers:has(#employerAuth.hidden) #jobtruthAdminSignInHint{display:none}
   </style>
 </head>
 <body>
@@ -135,6 +136,7 @@
         <div id="employerProfileSummary" class="hidden"><p id="employerProfileCompany"></p><p id="employerProfileWebsite"></p></div><form id="employerProfileForm" class="form-card hidden"><label for="employerCompany">Legal business name</label><input id="employerCompany" required maxlength="200"><label for="employerWebsite">Official business website</label><input id="employerWebsite" type="url" placeholder="https://" required><button class="primary" type="submit">Submit business profile</button></form><p id="employerProfileStatus" role="status"></p></div><div class="card hidden" id="employerEvidence"><h2 id="employerEvidenceHeading" tabindex="-1">Verification Request</h2><form id="employerEvidenceForm" class="form-card hidden"><label for="verificationEmail">Company contact email</label><input id="verificationEmail" type="email" required><label for="verificationEvidence">Your role and public evidence of hiring authority</label><textarea id="verificationEvidence" maxlength="3000" required></textarea><p>Do not submit passwords, government IDs, banking information or confidential documents.</p><button class="primary" type="submit">Request verification</button></form><p id="verificationStatus" role="status"></p></div>
       <section id="jobtruthAdmin" class="card" aria-labelledby="jobtruthAdminHeading">
         <h2 id="jobtruthAdminHeading">JobTruth Admin</h2>
+        <p id="jobtruthAdminSignInHint"><a id="jobtruthAdminSignIn" href="#employerEmail">Admin sign-in</a> uses the Employer Account form. Sign in with your reviewer email to open the review tools.</p>
         <button id="employerAdminOpen" class="secondary hidden" type="button">Review employers</button>
         <button id="reviewJobsOpen" class="secondary hidden" type="button">Review job listings</button>
       </section>
