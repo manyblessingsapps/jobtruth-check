@@ -49,8 +49,9 @@
     show('employerAuth', !user);
     show('employerNewPassword', recovery);
     show('employerSession', Boolean(user));
-    show('employerProfile', Boolean(user && !recovery));
-    show('employerProfileForm', Boolean(user && loadedFor === user.id && !profile));
+    show('employerProfileSignIn', !user || recovery);
+    show('employerProfileSummary', Boolean(user && !recovery && profile));
+    show('employerProfileForm', Boolean(user && !recovery && loadedFor === user.id && !profile));
     show('employerEvidence', Boolean(user && !recovery && profile));
     el('employerSessionEmail').textContent = user?.email ?? '';
     updateJobSession(recovery ? null : user?.id, profile?.verification_status === 'verified');
@@ -61,7 +62,7 @@
     const owner = user.id;
     profileStatus.textContent = 'Loading your business profile…';
     const { data, error } = await client.from('employers')
-      .select('id, company_name, verification_status').eq('owner_id', owner).maybeSingle();
+      .select('id, company_name, website, verification_status').eq('owner_id', owner).maybeSingle();
     if (request !== generation) return;
     if (error) {
       profileStatus.textContent = 'Could not load your profile. Sign out and sign back in to retry.';
@@ -69,7 +70,8 @@
     }
     profile = data;
     loadedFor = owner;
-    el('employerProfileSummary').textContent = profile?.company_name ?? '';
+    el('employerProfileCompany').textContent = profile?.company_name ?? '';
+    el('employerProfileWebsite').textContent = profile?.website ?? '';
     profileStatus.textContent = '';
     render();
     if (!profile) return;
@@ -115,7 +117,8 @@
       profileForm.reset();
       evidenceForm.reset();
       show('employerEvidenceForm', false);
-      el('employerProfileSummary').textContent = '';
+      el('employerProfileCompany').textContent = '';
+      el('employerProfileWebsite').textContent = '';
       profileStatus.textContent = '';
       evidenceStatus.textContent = '';
       if (user && !recovery) setTimeout(() => {
