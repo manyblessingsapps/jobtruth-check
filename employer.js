@@ -49,7 +49,6 @@
     show('employerAuth', !user);
     show('employerNewPassword', recovery);
     show('employerSession', Boolean(user));
-    show('employerProfileSignIn', !user || recovery);
     show('employerProfileSummary', Boolean(user && !recovery && profile));
     show('employerProfileForm', Boolean(user && !recovery && loadedFor === user.id && !profile));
     show('employerEvidence', Boolean(user && !recovery && profile));
@@ -57,7 +56,7 @@
     updateJobSession(recovery ? null : user?.id, profile?.verification_status === 'verified');
   }
 
-  async function loadProfile() {
+  async function loadProfile({ afterSave = false } = {}) {
     const request = ++generation;
     const owner = user.id;
     profileStatus.textContent = 'Loading your business profile…';
@@ -96,6 +95,10 @@
     evidenceStatus.textContent = requests.length ? 'Your verification request is awaiting review.' : '';
     show('employerEvidenceForm', requests.length === 0);
     el('verificationEmail').value = user.email ?? '';
+    if (afterSave && requests.length === 0 && el('employers').classList.contains('active')) {
+      evidenceStatus.textContent = 'Business profile saved. Submit your verification request next.';
+      el('employerEvidenceHeading').focus();
+    }
   }
 
   client.auth.onAuthStateChange((event, session) => {
@@ -227,7 +230,7 @@
         profileStatus.textContent = 'Could not save your profile. Check your business details and try again.';
         return;
       }
-      await loadProfile();
+      await loadProfile({ afterSave: true });
     });
   });
 
