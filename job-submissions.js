@@ -99,7 +99,7 @@ function createJobSubmissions(client) {
     make(card, 'h3', job.title);
     make(card, 'p', statusLabel(job));
     if (job.status === 'approved' && job.payment_status === 'unpaid') {
-      make(card, 'p', '$29 for 30 days after publication.');
+      make(card, 'p', testCheckoutEnabled ? '$29 test checkout for 30 days.' : '$19 introductory rate for 30 days after publication (regularly $29).');
     }
     if (job.status === 'published' && job.payment_status === 'free') {
       make(card, 'p', 'First listing published free for 30 days.');
@@ -116,7 +116,7 @@ function createJobSubmissions(client) {
       make(card, 'p', job.review_notes).className = 'job-review-text';
     }
     if (canPay && verified && job.status === 'approved' && job.payment_status === 'unpaid') {
-      const button = make(card, 'button', testCheckoutEnabled ? 'Open Stripe test checkout' : 'Pay $29 with Stripe');
+      const button = make(card, 'button', testCheckoutEnabled ? 'Open Stripe test checkout' : 'Pay $19 with Stripe');
       button.type = 'button';
       button.className = 'secondary';
       const message = make(card, 'p', '');
@@ -208,7 +208,7 @@ function createJobSubmissions(client) {
         }
         const approval = job.is_revision ? 'Edits approved and applied to the listing.' :
           data === 'published' ? 'First listing approved and published free for 30 days.' :
-            'Listing approved and awaiting the $29 payment.';
+            (testCheckoutEnabled ? 'Listing approved and awaiting the $29 test payment.' : 'Listing approved and awaiting the $19 introductory payment.');
         const result = error ? 'This submission changed or was already reviewed.' : {
           approved: approval,
           changes_requested: 'Changes requested.',

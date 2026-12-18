@@ -53,7 +53,12 @@ key at the test project and add this tag to its index.html head:
 
 The first approved listing for a verified business publishes free for 30
 days. Eligibility uses the verified website hostname, treating www and
-the bare hostname alike. Each additional listing costs $29 for 30 days.
+the bare hostname alike. Standard additional-listing price is $29 for 30 days.
+The production introductory rate is $19 until the owner ends the offer.
+The isolated Stripe test checkout remains $29. To end the offer, restore
+the amount for new attempts in begin_live_job_checkout and update the
+public website and employer listing copy together. Existing attempts retain
+their recorded amount so signed webhook validation remains accurate.
 Only an approved unpaid listing can enter Stripe checkout.
 
 A signed test payment publishes
